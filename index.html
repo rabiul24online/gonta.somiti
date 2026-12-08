@@ -1,0 +1,3266 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d5c63">
+<meta name="color-scheme" id="colorSchemeMeta" content="light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ঘন্টা সমিতি">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>ঘন্টা সমিতি — দৈনিক কালেকশন ও সাপ্তাহিক ড্র সফটওয়্যার</title>
+<style>
+:root{
+  --primary: #0d5c63;
+  --primary-dark: #073b40;
+  --primary-light: #e4f4f5;
+  --accent: #0f9d7a;
+  --accent-hover: #0a7d60;
+  --danger: #d63031;
+  --warning: #e67e22;
+  --purple: #6c5ce7;
+  --bg: #eef2f6;
+  --card: #ffffff;
+  --border: #d1dce5;
+  --border-light: #e6edf3;
+  --text: #0f172a;
+  --muted: #475569;
+  --row-alt: #f7fafc;
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 12px 30px rgba(15, 23, 42, 0.14);
+  --topbar-grad: linear-gradient(125deg, #073b40 0%, #0d5c63 48%, #0f9d7a 100%);
+  --drawer-grad: linear-gradient(145deg, #073b40 0%, #0d5c63 55%, #0f9d7a 100%);
+  --nav-grad: linear-gradient(90deg, #ffffff 0%, #edfafa 100%);
+  --header-grad: linear-gradient(135deg, #e4f4f5 0%, #ffffff 100%);
+  --th-grad: linear-gradient(180deg, #162436 0%, #0c1522 100%);
+  --header-accent: #14b8a6;
+  color-scheme: light only;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overscroll-behavior:none;background:var(--bg);color:var(--text)}
+body{font-family:'Segoe UI','Hind Siliguri','Noto Sans Bengali','SolaimanLipi',system-ui,sans-serif;font-size:13.5px;line-height:1.48}
+
+/* ==================== LOGIN LOCK OVERLAY ==================== */
+body.app-locked .topbar,
+body.app-locked .sheet-nav-bar,
+body.app-locked .main,
+body.app-locked .sheet-drawer,
+body.app-locked .sheet-drawer-backdrop,
+body.app-locked #noticeBoardStrip,
+body.app-locked .app-footer{display:none !important}
+#appLockOverlay{display:none;position:fixed;inset:0;z-index:5000;background:var(--topbar-grad);align-items:center;justify-content:center;padding:18px}
+body.app-locked #appLockOverlay{display:flex}
+.login-card{width:100%;max-width:400px;background:rgba(255,255,255,0.97);color:#0f172a;border-radius:20px;padding:28px 24px;text-align:center;box-shadow:0 24px 55px rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.5)}
+.login-logo-badge{width:72px;height:72px;border-radius:20px;margin:0 auto 12px;background:var(--topbar-grad);color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(13,92,99,0.32)}
+.login-title{font-size:21px;font-weight:800;color:var(--primary-dark);margin-bottom:3px}
+.login-sub{font-size:12.5px;color:#475569;margin-bottom:14px;line-height:1.5}
+.login-hint{font-size:11.5px;color:var(--primary-dark);background:var(--primary-light);padding:8px 10px;border-radius:10px;margin-bottom:14px;font-weight:600;line-height:1.5;border:1px solid var(--border)}
+.login-input-wrap{position:relative;margin-bottom:12px}
+.login-input{width:100%;padding:12px 44px 12px 14px;font-size:16px;font-weight:700;letter-spacing:1.8px;text-align:center;border:2px solid #cbd5e1;border-radius:12px;background:#f8fafc;color:#0f172a;font-family:inherit;transition:0.15s}
+.login-input:focus{outline:none;border-color:var(--primary);background:#ffffff;box-shadow:0 0 0 3px rgba(20,184,166,0.18)}
+.login-eye-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:none;font-size:18px;cursor:pointer;padding:4px 6px}
+.login-err{display:none;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:700;margin-bottom:12px}
+.login-btn-row{display:flex;align-items:stretch;gap:8px}
+.login-submit-btn{flex:1;justify-content:center;padding:12px 16px;font-size:14.5px;border-radius:12px;background:var(--topbar-grad);color:#fff;box-shadow:0 5px 15px rgba(13,92,99,0.32)}
+.bio-icon-btn{width:48px;flex-shrink:0;border:2px solid var(--primary);border-radius:12px;background:var(--primary-light);color:var(--primary-dark);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:0.18s}
+.bio-icon-btn:hover{background:var(--primary);color:#fff;transform:translateY(-1px)}
+.bio-icon-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ==================== LOGIN SUCCESS POPUP (v4) ==================== */
+#loginSuccessPopup{display:none;position:fixed;inset:0;z-index:6000;background:rgba(15,23,42,0.58);backdrop-filter:blur(4px);align-items:center;justify-content:center}
+#loginSuccessPopup.show{display:flex}
+.lp-card{width:170px;min-height:205px;background:linear-gradient(165deg,#ffffff,#f0fdfa);color:#0f172a;border-radius:18px;padding:16px 12px 14px;border:2px solid #10b981;box-shadow:0 20px 45px rgba(0,0,0,0.38);display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;position:relative;overflow:hidden;animation:lpPopIn 0.32s cubic-bezier(0.22,1,0.36,1) forwards}
+.lp-photo-wrap{width:66px;height:66px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#0ea5e9,#10b981);box-shadow:0 4px 12px rgba(16,185,129,0.35)}
+.lp-photo{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff;display:block}
+.lp-photo-fallback{width:100%;height:100%;border-radius:50%;background:var(--topbar-grad);color:#fff;font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.lp-name{font-size:12.5px;font-weight:800;color:var(--primary-dark);margin-top:6px}
+.lp-meta{font-size:10.5px;font-weight:600;color:var(--muted)}
+.lp-status{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-size:10px;font-weight:800;padding:4px 10px;border-radius:99px;margin-top:6px}
+.lp-timer-bar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:linear-gradient(90deg,#0ea5e9,#10b981);transform-origin:left;animation:lpBarShrink 1.4s linear forwards}
+@keyframes lpPopIn{from{opacity:0;transform:scale(0.75) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes lpBarShrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+/* ==================== TOPBAR & NAV ==================== */
+.topbar{background:var(--topbar-grad);color:#fff;padding:11px 16px;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px;border-bottom:3px solid rgba(255,255,255,0.2);box-shadow:0 4px 14px rgba(0,0,0,0.18)}
+.topbar-title{flex:1 1 auto;min-width:0}
+.topbar-title h1{font-size:clamp(14px,3.5vw,18.5px);font-weight:800;line-height:1.28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-title p{font-size:11.5px;opacity:0.9;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+
+.btn{border:none;border-radius:9px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:0.16s ease;font-family:inherit}
+.btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn-light{background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.28);backdrop-filter:blur(4px)}
+.btn-success{background:linear-gradient(135deg,var(--accent),var(--accent-hover));color:#fff}
+.btn-danger{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff}
+.btn-warning{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff}
+.btn-outline{background:#fff;color:var(--primary);border:1.5px solid var(--border)}
+.btn-sm{padding:4px 8px;font-size:11.5px;border-radius:7px}
+.top-icon-btn{padding:6px 9px;font-size:13.5px;line-height:1;border-radius:9px;min-width:34px;justify-content:center}
+
+.sheet-nav-bar{background:var(--nav-grad);border-bottom:2px solid var(--primary);padding:7px 12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:95;box-shadow:0 3px 10px rgba(15,23,42,0.06)}
+.hamburger-btn{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;border:none;border-radius:10px;padding:8px 13px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-family:inherit;box-shadow:0 3px 10px rgba(13,92,99,0.28);flex-shrink:0}
+.hamburger-icon{display:inline-flex;flex-direction:column;justify-content:space-between;width:16px;height:11px}
+.hamburger-icon span{display:block;height:2px;width:100%;background:#fff;border-radius:2px}
+.active-sheet-indicator{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:800;color:var(--primary-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-user-pill{flex-shrink:0;max-width:175px;display:flex;align-items:center;gap:7px;padding:4px 10px 4px 6px;border-radius:99px;background:var(--primary-light);border:1px solid var(--border);cursor:pointer}
+.nav-user-text{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2;min-width:0}
+.nav-user-name{font-size:11.5px;font-weight:800;color:var(--primary-dark);max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-user-meta{font-size:10px;font-weight:600;color:var(--muted)}
+.avatar-img{width:26px;height:26px;border-radius:50%;object-fit:cover;border:1.5px solid var(--primary);background:#e2e8f0;flex-shrink:0;vertical-align:middle}
+.avatar-fallback{width:26px;height:26px;border-radius:50%;background:var(--topbar-grad);color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;vertical-align:middle}
+
+/* ==================== NOTICE BOARD STRIP (AUTO + PHOTOS) ==================== */
+#noticeBoardStrip{display:none;align-items:center;background:linear-gradient(90deg,#0f172a,#1e293b);color:#f8fafc;border-bottom:2px solid #f59e0b;height:36px;overflow:hidden;font-size:12.5px;font-weight:600}
+#noticeBoardStrip.show{display:flex}
+.nb-label{background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;font-weight:800;padding:0 12px;height:100%;display:flex;align-items:center;flex-shrink:0;font-size:12px;z-index:2}
+.nb-view{flex:1;overflow:hidden;white-space:nowrap;position:relative}
+.nb-track{display:inline-flex;align-items:center;gap:10px;padding-left:100%;animation:nbScroll 28s linear infinite}
+.nb-view:hover .nb-track{animation-play-state:paused}
+.nb-due-chip{display:inline-flex;align-items:center;gap:5px;background:rgba(239,68,68,0.22);border:1px solid rgba(248,113,113,0.45);padding:2px 8px 2px 4px;border-radius:99px;font-size:11.5px;color:#fecaca}
+.nb-due-avatar{width:20px;height:20px;border-radius:50%;object-fit:cover;border:1px solid #fca5a5}
+.nb-due-amt{background:#dc2626;color:#fff;padding:1px 6px;border-radius:99px;font-size:10.5px;font-weight:800}
+@keyframes nbScroll{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+
+/* ==================== DRAWER ==================== */
+.sheet-drawer-backdrop{position:fixed;inset:0;background:rgba(15,23,42,0.52);z-index:1000;display:none;backdrop-filter:blur(2px)}
+.sheet-drawer-backdrop.open{display:block}
+.sheet-drawer{position:fixed;top:0;left:0;bottom:0;width:305px;max-width:86vw;background:#fff;z-index:1001;box-shadow:6px 0 30px rgba(15,23,42,0.28);transform:translateX(-100%);transition:transform 0.22s ease;display:flex;flex-direction:column}
+.sheet-drawer.open{transform:translateX(0)}
+.sheet-drawer-header{background:var(--drawer-grad);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sheet-drawer-header h3{font-size:15px;font-weight:800}
+.drawer-close-btn{background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:8px;width:30px;height:30px;font-size:16px;font-weight:700;cursor:pointer}
+.sheet-drawer-list{padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;flex:1}
+.sheet-drawer-list .tab-btn{width:100%;text-align:left;position:relative;color:#fff;border:none;border-radius:11px;padding:11px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;text-shadow:0 1px 2px rgba(0,0,0,0.24);transition:transform 0.14s,filter 0.14s}
+.sheet-drawer-list .tab-btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.sheet-drawer-list .tab-btn.active{outline:3px solid #fbbf24;outline-offset:1px}
+.sheet-drawer-list .tab-btn.active::after{content:" ✓";float:right;font-weight:900;color:#fef08a}
+.tab-c1{background:linear-gradient(135deg,#2563eb,#1e40af);box-shadow:0 4px 0 #1e3a8a}
+.tab-c2{background:linear-gradient(135deg,#059669,#047857);box-shadow:0 4px 0 #064e3b}
+.tab-c3{background:linear-gradient(135deg,#7c3aed,#5b21b6);box-shadow:0 4px 0 #4c1d95}
+.tab-c4{background:linear-gradient(135deg,#d97706,#b45309);box-shadow:0 4px 0 #78350f}
+.tab-c5{background:linear-gradient(135deg,#e11d48,#be123c);box-shadow:0 4px 0 #881337}
+.tab-c6{background:linear-gradient(135deg,#0284c7,#0369a1);box-shadow:0 4px 0 #0c4a6e}
+.tab-c7{background:linear-gradient(135deg,#db2777,#9d174d);box-shadow:0 4px 0 #831843}
+.tab-c8{background:linear-gradient(135deg,#0d9488,#0f766e);box-shadow:0 4px 0 #134e4a}
+
+.logged-user-box{margin-top:6px;padding:9px 11px;border-radius:11px;background:var(--primary-light);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mode-switch-section,.bio-drawer-section{margin-top:5px;padding-top:7px;border-top:1.5px solid var(--border-light);display:flex;flex-direction:column;gap:6px}
+.mode-toggle-btn,.bio-drawer-btn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 13px;border-radius:10px;border:none;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.mode-toggle-btn{background:linear-gradient(135deg,#0284c7,#0369a1);box-shadow:0 3px 0 #075985}
+body.night-mode .mode-toggle-btn{background:linear-gradient(135deg,#f59e0b,#d97706);box-shadow:0 3px 0 #92400e}
+.bio-drawer-btn{background:linear-gradient(135deg,#475569,#334155);box-shadow:0 3px 0 #1e293b}
+.bio-drawer-btn.on{background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 3px 0 #065f46}
+
+.app-config-section{margin-top:6px;padding-top:8px;border-top:1.5px solid var(--border-light)}
+.app-config-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:10px;border:none;background:linear-gradient(135deg,#334155,#0f172a);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 #020617}
+.app-config-toggle.open .app-config-arrow{transform:rotate(180deg)}
+.app-config-panel{display:none;flex-direction:column;gap:7px;margin-top:8px;padding:10px;background:#f8fafc;border:1px solid var(--border);border-radius:10px}
+.app-config-panel.open{display:flex}
+.app-config-panel .btn,.app-config-panel .sync-pill{width:100%;justify-content:flex-start;padding:9px 11px;font-size:12px;border-radius:8px;border:none;color:#fff;font-weight:700;cursor:pointer;font-family:inherit}
+.sync-pill{display:inline-flex;align-items:center;gap:6px}
+.sync-pill.synced{background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 3px 0 #14532d}
+.sync-pill.syncing{background:linear-gradient(135deg,#0284c7,#0369a1);box-shadow:0 3px 0 #0c4a6e}
+.sync-pill.warn{background:linear-gradient(135deg,#d97706,#b45309);box-shadow:0 3px 0 #78350f}
+.cfg-c1{background:linear-gradient(135deg,#0ea5e9,#0369a1);box-shadow:0 3px 0 #0c4a6e}
+.cfg-c2{background:linear-gradient(135deg,#f59e0b,#d97706);box-shadow:0 3px 0 #92400e}
+.cfg-c2.unlocked{background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 3px 0 #065f46}
+.cfg-c3{background:linear-gradient(135deg,#6366f1,#4338ca);box-shadow:0 3px 0 #312e81}
+.cfg-c4{background:linear-gradient(135deg,#14b8a6,#0d9488);box-shadow:0 3px 0 #115e59}
+.cfg-c5{background:linear-gradient(135deg,#a855f7,#7e22ce);box-shadow:0 3px 0 #581c87}
+.cfg-c6{background:linear-gradient(135deg,#22c55e,#15803d);box-shadow:0 3px 0 #14532d}
+.cfg-c7{background:linear-gradient(135deg,#ef4444,#b91c1c);box-shadow:0 3px 0 #7f1d1d}
+.cfg-c8{background:linear-gradient(135deg,#ec4899,#be185d);box-shadow:0 3px 0 #831843}
+.cfg-c9{background:linear-gradient(135deg,#06b6d4,#0891b2);box-shadow:0 3px 0 #155e75}
+.cfg-c10{background:linear-gradient(135deg,#f97316,#c2410c);box-shadow:0 3px 0 #7c2d12}
+.cfg-c11{background:linear-gradient(135deg,#3b82f6,#1d4ed8);box-shadow:0 3px 0 #1e3a8a}
+.cfg-c12{background:linear-gradient(135deg,#8b5cf6,#6d28d9);box-shadow:0 3px 0 #4c1d95}
+.master-only-cfg{display:none !important}
+body.master-session .master-only-cfg{display:inline-flex !important}
+
+/* ==================== MAIN & CARDS ==================== */
+.main{max-width:1460px;margin:16px auto;padding:0 14px 40px}
+.sheet{display:none}
+.sheet.active{display:block;animation:fadeIn 0.2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.sheet-header{background:var(--header-grad);border:1px solid var(--border);border-left:6px solid var(--header-accent);border-radius:14px;padding:15px 18px;margin-bottom:15px;box-shadow:var(--shadow)}
+.sheet-header h2{font-size:17.5px;font-weight:800;color:var(--primary-dark)}
+.sheet-header p{font-size:12.5px;color:var(--muted);margin-top:3px}
+
+/* KPI Grid */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:12px;margin-bottom:16px}
+.kpi-card{position:relative;overflow:hidden;border-radius:14px;padding:15px 16px;box-shadow:var(--shadow);background:linear-gradient(145deg,var(--primary),var(--primary-dark));border-top:4px solid var(--header-accent);color:#fff;transition:transform 0.18s,box-shadow 0.18s}
+.kpi-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.kpi-card.green{background:linear-gradient(145deg,#059669,#065f46);border-top-color:#34d399}
+.kpi-card.red{background:linear-gradient(145deg,#dc2626,#991b1b);border-top-color:#f87171}
+.kpi-card.amber{background:linear-gradient(145deg,#d97706,#92400e);border-top-color:#fbbf24}
+.kpi-card.purple{background:linear-gradient(145deg,#7c3aed,#4c1d95);border-top-color:#c4b5fd}
+.kpi-label{font-size:11.8px;font-weight:700;color:rgba(255,255,255,0.92)}
+.kpi-bottom-row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:7px}
+.kpi-value{font-size:21px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.2)}
+.kpi-pct-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 5px;border-radius:99px;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.34);color:#fff;font-size:11px;font-weight:800}
+.kpi-pct-ring{width:18px;height:18px;transform:rotate(-90deg)}
+.kpi-pct-ring-bg{fill:none;stroke:rgba(255,255,255,0.28);stroke-width:3}
+.kpi-pct-ring-fg{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset 0.8s ease}
+.kpi-pct-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,0.14)}
+.kpi-pct-fill{height:100%;background:linear-gradient(90deg,rgba(255,255,255,0.65),#fff);transition:width 0.8s ease}
+
+/* Progress Banner */
+.pro-coll-banner{background:var(--card);border:1px solid var(--border);border-left:5px solid var(--accent);border-radius:14px;padding:14px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;box-shadow:var(--shadow)}
+.pro-coll-info{flex:1 1 260px}
+.pro-coll-title{font-size:14px;font-weight:800;color:var(--primary-dark);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pro-coll-sub{font-size:12.5px;color:var(--muted);margin-top:4px}
+.pro-coll-bar-wrap{height:9px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:8px}
+.pro-coll-bar-fill{height:100%;background:linear-gradient(90deg,#10b981,#0ea5e9);border-radius:99px;transition:width 0.6s ease}
+
+/* Cards & Tables */
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.card-title{font-size:14.5px;font-weight:800;color:var(--primary-dark);margin-bottom:12px;padding:9px 13px;border-radius:9px;background:linear-gradient(90deg,var(--primary-light),#f8fafc);border-left:4px solid var(--primary);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+th{background:var(--th-grad);color:#fff;font-weight:700;text-align:left;padding:9px 10px;border:1px solid #334155;white-space:nowrap}
+td{padding:7px 10px;border:1px solid var(--border-light);vertical-align:middle}
+tbody tr:nth-child(even){background:var(--row-alt)}
+tbody tr:hover{background:var(--primary-light)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.center{text-align:center}
+tfoot tr,tr.total-row{background:linear-gradient(90deg,var(--primary-light),#e0f2fe) !important;font-weight:800;color:var(--primary-dark)}
+tfoot td,tr.total-row td{border-top:2px solid var(--primary)}
+
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(350px,1fr));gap:16px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:720px){.form-grid,.grid-2{grid-template-columns:1fr}}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{font-size:12px;font-weight:700;color:var(--primary-dark)}
+.form-group input,.form-group select,.form-group textarea{width:100%;min-height:39px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;background:#fff;color:#0f172a}
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.filter-bar input,.filter-bar select{padding:7px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:12.5px;font-family:inherit;background:#fff;color:#0f172a}
+
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700}
+.badge-paid{background:#dcfce7;color:#166534}
+.badge-due{background:#fee2e2;color:#991b1b}
+.badge-won{background:#fef3c7;color:#92400e;border:1px solid #f59e0b}
+.badge-pending{background:#dbeafe;color:#1e40af}
+
+.status-banner{padding:9px 12px;border-radius:8px;font-size:12.5px;font-weight:700;margin-top:10px;display:none}
+.status-banner.show{display:block}
+.status-banner.ok{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.status-banner.err{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+
+.readonly-lock-note{background:#fffbeb;border:1.5px dashed #f59e0b;color:#92400e;border-radius:10px;padding:10px 14px;font-size:12.5px;font-weight:600;margin-bottom:12px}
+.edit-only{display:none !important}
+body.edit-mode .edit-only{display:inline-flex !important}
+.edit-only-flex{display:none !important}
+body.edit-mode .edit-only-flex{display:flex !important}
+.edit-only-cell{display:none !important}
+body.edit-mode .edit-only-cell{display:table-cell !important}
+.readonly-only-block{display:block}
+body.edit-mode .readonly-only-block{display:none !important}
+
+body.edit-mode:not(.master-edit-mode):not(.perm-dataEntry) #sheet-dataEntry .edit-only,
+body.edit-mode:not(.master-edit-mode):not(.perm-dataEntry) #sheet-dataEntry .edit-only-flex,
+body.edit-mode:not(.master-edit-mode):not(.perm-dataEntry) #sheet-dataEntry .edit-only-cell{display:none !important}
+body.edit-mode:not(.master-edit-mode):not(.perm-dailySheet) #sheet-dailySheet .edit-only,
+body.edit-mode:not(.master-edit-mode):not(.perm-dailySheet) #sheet-dailySheet .edit-only-cell{display:none !important}
+body.edit-mode:not(.master-edit-mode):not(.perm-drawReg) #sheet-drawReg .edit-only,
+body.edit-mode:not(.master-edit-mode):not(.perm-drawReg) #sheet-drawReg .edit-only-cell{display:none !important}
+body.edit-mode:not(.master-edit-mode):not(.perm-expenseReg) #sheet-expenseReg .edit-only,
+body.edit-mode:not(.master-edit-mode):not(.perm-expenseReg) #sheet-expenseReg .edit-only-cell{display:none !important}
+body.edit-mode:not(.master-edit-mode):not(.perm-members) #sheet-members .edit-only,
+body.edit-mode:not(.master-edit-mode):not(.perm-members) #sheet-members .edit-only-cell{display:none !important}
+body.edit-mode:not(.master-edit-mode):not(.perm-openingBalance) #sheet-openingBalance .edit-only,
+body.edit-mode:not(.master-edit-mode):not(.perm-openingBalance) #sheet-openingBalance .edit-only-flex,
+body.edit-mode:not(.master-edit-mode):not(.perm-openingBalance) #sheet-openingBalance .edit-only-cell{display:none !important}
+.ob-input{width:105px;padding:5px 7px;border:1.5px solid var(--border);border-radius:6px;text-align:right;font-size:12.5px;font-weight:700;font-family:inherit;background:#fffbeb;color:#0f172a}
+.ob-input.ob-cnt{width:68px;text-align:center}
+.ob-input.ob-note{width:155px;text-align:left;font-weight:500}
+body.night-mode .ob-input{background:#1e293b !important;color:#fff !important;border-color:#475569 !important}
+
+/* View Switcher Pills (Daily vs 7-Day Matrix) */
+.view-pills{display:inline-flex;background:var(--primary-light);border:1px solid var(--border);border-radius:10px;padding:3px;gap:4px}
+.view-pill{border:none;background:transparent;color:var(--primary-dark);font-size:12px;font-weight:700;padding:5px 11px;border-radius:7px;cursor:pointer;font-family:inherit}
+.view-pill.active{background:var(--primary);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.15)}
+
+/* Visual SVG Chart & Mix Bars */
+.chart-box{width:100%;overflow-x:auto;padding:6px 0}
+.mix-row{margin-bottom:10px}
+.mix-head{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px}
+.mix-bar{height:9px;background:#e2e8f0;border-radius:99px;overflow:hidden}
+.mix-fill{height:100%;border-radius:99px;background:var(--topbar-grad)}
+
+/* Lucky Draw Box */
+.draw-spinner-box{background:linear-gradient(135deg,#fef3c7,#fffbeb);border:2px dashed #f59e0b;border-radius:14px;padding:18px;text-align:center;margin-bottom:16px}
+.draw-spinner-name{font-size:23px;font-weight:900;color:#92400e;min-height:38px;margin:8px 0}
+
+/* Modals */
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,0.6);display:none;align-items:center;justify-content:center;z-index:1100;padding:14px;backdrop-filter:blur(2px)}
+.modal-backdrop.open{display:flex}
+.modal{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:440px;max-height:92vh;overflow-y:auto;box-shadow:0 18px 45px rgba(0,0,0,0.32)}
+.modal.modal-lg{max-width:660px}
+.modal h3{font-size:16px;font-weight:800;color:var(--primary-dark);margin-bottom:8px}
+.modal p{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.modal input,.modal select,.modal textarea{width:100%;padding:9px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:13.5px;margin-bottom:10px;font-family:inherit;background:#fff;color:#0f172a}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;flex-wrap:wrap}
+
+.code-box{background:#0f172a;color:#e2e8f0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;padding:10px 12px;border-radius:8px;max-height:190px;overflow:auto;white-space:pre;margin:8px 0 12px;border:1px solid #334155}
+.cloud-step,.ac-section{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:12.5px}
+.ac-section-title{font-size:13.5px;font-weight:800;color:var(--primary-dark);margin-bottom:8px}
+.ac-toggle-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:7px}
+.ac-toggle-item,.ac-perm-label{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid var(--border-light);border-radius:8px;padding:7px 10px;font-size:12px;font-weight:600;cursor:pointer}
+.ac-toggle-item input,.ac-perm-label input{width:17px !important;height:17px !important;margin:0 !important;accent-color:var(--accent)}
+.ac-pwd-card,.sp-item{background:#fff;border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.ac-perm-chip{display:inline-block;background:var(--primary-light);color:var(--primary-dark);border-radius:99px;padding:1px 7px;font-size:10.5px;font-weight:700;margin:2px 2px 0 0}
+
+/* Theme Grid */
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0 14px}
+.theme-card{border:2px solid var(--border);border-radius:12px;padding:9px 10px;cursor:pointer;background:var(--card);color:var(--text);display:flex;flex-direction:column;gap:6px;transition:0.15s}
+.theme-card:hover{transform:translateY(-2px)}
+.theme-card.active{border-color:#f59e0b !important;box-shadow:0 0 0 3px rgba(245,158,11,0.32)}
+.theme-swatch{height:30px;border-radius:7px;width:100%}
+.theme-name{font-size:12px;font-weight:700;display:flex;justify-content:space-between}
+
+/* Command Palette */
+.cmd-item{padding:9px 12px;border-radius:9px;border:1px solid var(--border-light);margin-bottom:6px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f8fafc}
+.cmd-item:hover{background:var(--primary-light);border-color:var(--primary)}
+
+/* Digital Receipt Box */
+.receipt-paper{border:2px solid var(--primary);border-radius:12px;padding:18px;background:#fff;color:#0f172a}
+.receipt-hdr{text-align:center;border-bottom:2px dashed var(--border);padding-bottom:10px;margin-bottom:12px}
+.receipt-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e2e8f0;font-size:13px}
+.receipt-total{display:flex;justify-content:space-between;padding:10px 12px;margin-top:10px;background:var(--primary-light);border-radius:8px;font-size:15px;font-weight:800;color:var(--primary-dark)}
+
+/* Save bar & Toast */
+.sheet-save-bar{margin-top:16px;padding:12px 16px;background:linear-gradient(135deg,#ecfdf5,#f0fdfa);border:1.5px solid #6ee7b7;border-radius:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.btn-save-3d{background:linear-gradient(145deg,#10b981,#059669);color:#fff;padding:9px 22px;font-size:13.5px;border-radius:9px;box-shadow:0 4px 0 #065f46}
+.live-sync-toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);z-index:5500;background:linear-gradient(135deg,#065f46,#10b981);color:#fff;padding:9px 18px;border-radius:99px;font-size:12.5px;font-weight:700;box-shadow:0 8px 22px rgba(6,95,70,0.38);opacity:0;pointer-events:none;transition:0.25s}
+.live-sync-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.app-footer{text-align:center;padding:14px 12px 24px;font-size:11.5px;font-weight:600;color:#64748b}
+
+/* ==================== NIGHT MODE ==================== */
+body.night-mode{color-scheme:dark;--bg:#0b1120;--card:#111827;--border:#334155;--border-light:#1f2937;--text:#f8fafc;--muted:#cbd5e1;--row-alt:#162033;background:#0b1120 !important;color:#f8fafc !important}
+body.night-mode .sheet-nav-bar{background:linear-gradient(90deg,#0f172a,#1e293b) !important;border-bottom-color:#334155 !important}
+body.night-mode .active-sheet-indicator,body.night-mode .sheet-header h2,body.night-mode .card-title,body.night-mode .form-group label,body.night-mode .modal h3,body.night-mode .pro-coll-title,body.night-mode .ac-section-title{color:#f8fafc !important}
+body.night-mode .sheet-drawer{background:#0f172a !important;color:#f8fafc !important}
+body.night-mode .app-config-panel,body.night-mode .ac-section,body.night-mode .cloud-step{background:#1e293b !important;border-color:#334155 !important;color:#f8fafc !important}
+body.night-mode .sheet-header{background:linear-gradient(135deg,#111827,#1e293b) !important;border-color:#334155 !important}
+body.night-mode .card,body.night-mode .modal,body.night-mode .pro-coll-banner{background:#111827 !important;border-color:#334155 !important;color:#f8fafc !important}
+body.night-mode .card-title{background:rgba(56,189,248,0.12) !important;border-left-color:var(--header-accent) !important}
+body.night-mode table{background:#111827 !important;color:#f8fafc !important}
+body.night-mode td{border-color:#1f2937 !important;color:#f1f5f9 !important}
+body.night-mode tbody tr:nth-child(even){background:#162033 !important}
+body.night-mode tbody tr:hover{background:#1e3a5f !important}
+body.night-mode tfoot tr,body.night-mode tr.total-row{background:#1e293b !important;color:#fff !important}
+body.night-mode tfoot td,body.night-mode tr.total-row td{color:#fff !important;border-top-color:#38bdf8 !important}
+body.night-mode input,body.night-mode select,body.night-mode textarea{background:#1e293b !important;color:#fff !important;border-color:#475569 !important}
+body.night-mode .nav-user-pill,body.night-mode .logged-user-box,body.night-mode .ac-toggle-item,body.night-mode .ac-perm-label,body.night-mode .ac-pwd-card,body.night-mode .sp-item,body.night-mode .theme-card,body.night-mode .cmd-item{background:#1e293b !important;border-color:#334155 !important;color:#f8fafc !important}
+body.night-mode .nav-user-name{color:#38bdf8 !important}
+body.night-mode .readonly-lock-note{background:#451a03 !important;color:#fef3c7 !important}
+body.night-mode .draw-spinner-box{background:#1e293b !important;border-color:#f59e0b !important}
+body.night-mode .draw-spinner-name{color:#fcd34d !important}
+body.night-mode .sheet-save-bar{background:linear-gradient(135deg,#064e3b,#0f172a) !important;border-color:#10b981 !important}
+body.night-mode .view-pills{background:#1e293b !important;border-color:#334155 !important}
+body.night-mode .view-pill{color:#cbd5e1 !important}
+body.night-mode .view-pill.active{background:var(--primary) !important;color:#fff !important}
+
+/* Print */
+.print-header{display:none}
+@media print{
+  @page{size:auto;margin:10mm}
+  *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+  .topbar,.sheet-nav-bar,.sheet-drawer,.sheet-drawer-backdrop,#noticeBoardStrip,.no-print,.edit-only,.edit-only-flex,.edit-only-cell,.modal-backdrop,.readonly-lock-note{display:none !important}
+  .print-header{display:block !important;text-align:center;border-bottom:2px solid #0f4c5c;padding-bottom:8px;margin-bottom:14px}
+  .print-header h1{font-size:17px;color:#000}
+  .print-header p{font-size:12px;color:#334155;margin-top:2px}
+  .main{margin:0;padding:0;max-width:100%}
+  .sheet{display:none !important}
+  .sheet.active{display:block !important}
+  .card,.sheet-header,.kpi-card{box-shadow:none !important;border:1px solid #94a3b8 !important;background:#fff !important;color:#000 !important}
+  .kpi-label,.kpi-value{color:#000 !important;text-shadow:none !important}
+  .kpi-pct-badge,.kpi-pct-bar{display:none !important}
+  table{font-size:11px !important}
+  th{background:#1e293b !important;color:#fff !important}
+  td{color:#000 !important}
+}
+@media(max-width:520px){
+  .topbar{padding:10px 10px}
+  .topbar-actions .btn{padding:5px 7px;font-size:11.5px}
+}
+</style>
+</head>
+<body class="app-locked">
+
+<!-- LOGIN OVERLAY (v4 Compact Fingerprint + Instant Lock) -->
+<div id="appLockOverlay">
+  <div class="login-card">
+    <div class="login-logo-badge">🔔</div>
+    <div class="login-title" id="loginTitleTxt">ঘন্টা সমিতি</div>
+    <div class="login-sub" id="loginSubTxt">জামান টাওয়ার, কুলিয়ারচর বাজার, কিশোরগঞ্জ<br>দৈনিক কালেকশন ও সাপ্তাহিক ড্র (প্রতি <span class="dyn-draw-day">শনিবার</span>)</div>
+
+    <div class="login-input-wrap">
+      <input type="password" id="appLoginInput" class="login-input" placeholder="আইডি বা পাসওয়ার্ড লিখুন" autocomplete="off" onkeydown="if(event.key==='Enter') unlockAppWithId()">
+      <button type="button" id="appLoginEye" class="login-eye-btn" onclick="toggleLoginPwdVis()" title="দেখুন / লুকান">👁️</button>
+    </div>
+    <div id="appLoginErr" class="login-err"></div>
+    <div class="login-btn-row">
+      <button type="button" class="btn login-submit-btn" onclick="unlockAppWithId()">🔓 লগইন করুন</button>
+      <button type="button" id="bioIconLoginBtn" class="bio-icon-btn" onclick="loginWithFingerprint()" title="ফিঙ্গারপ্রিন্ট দিয়ে লগইন করুন" aria-label="Fingerprint Login">
+        <svg viewBox="0 0 24 24"><path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 0 0 8 11a4 4 0 1 1 8 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0 0 15.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 0 0 8 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"></path></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN SUCCESS POPUP -->
+<div id="loginSuccessPopup">
+  <div class="lp-card">
+    <div class="lp-photo-wrap" id="lpPhotoWrap"></div>
+    <div>
+      <div class="lp-name" id="lpName">Master Admin</div>
+      <div class="lp-meta" id="lpMeta">Full Access</div>
+    </div>
+    <div class="lp-status">✅ LOGIN SUCCESS</div>
+    <div class="lp-timer-bar"></div>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-title">
+    <h1 id="txt-mainTitle">ঘন্টা সমিতি — জামান টাওয়ার, কুলিয়ারচর বাজার</h1>
+    <p id="txt-mainSub">দৈনিক কালেকশন ও সাপ্তাহিক ড্র (প্রতি শনিবার) • কিশোরগঞ্জ</p>
+  </div>
+  <div class="topbar-actions">
+    <button type="button" id="topPwaInstallBtn" class="btn btn-light" style="display:none;background:#10b981;border-color:#6ee7b7;" onclick="triggerPwaInstall()" title="মোবাইল বা কম্পিউটারে অ্যাপ ইনস্টল করুন">📲 Install</button>
+    <button type="button" class="btn btn-light top-icon-btn" onclick="openCmdPalette()" title="দ্রুত অনুসন্ধান (Ctrl+K)">🔍</button>
+    <button type="button" id="topNumLangBtn" class="btn btn-light top-icon-btn" onclick="toggleNumLang()" title="বাংলা / ইংরেজি সংখ্যা পরিবর্তন">১২৩</button>
+    <button type="button" id="topDayNightBtn" class="btn btn-light top-icon-btn" onclick="toggleDayNightMode()" title="Day / Night Mode">☀️</button>
+    <button type="button" class="btn btn-light" onclick="refreshAppData()" title="রিফ্রেশ করুন">🔄</button>
+    <button type="button" class="btn btn-light" onclick="handlePrint()" title="প্রিন্ট করুন">🖨</button>
+  </div>
+</div>
+
+<!-- NAV BAR -->
+<div class="sheet-nav-bar no-print">
+  <button class="hamburger-btn" onclick="toggleSheetDrawer()" aria-label="Open Sheets Menu">
+    <span class="hamburger-icon"><span></span><span></span><span></span></span>
+    <span>শিট মেনু</span>
+  </button>
+  <div class="active-sheet-indicator" id="activeSheetLabel">📊 ড্যাশবোর্ড ও অ্যানালিটিক্স</div>
+  <div id="navLoggedUser" class="nav-user-pill" onclick="toggleSheetDrawer()" title="লগইন তথ্য">
+    <span id="navUserAvatar"></span>
+    <div class="nav-user-text">
+      <span class="nav-user-name" id="navUserName">Master Admin</span>
+      <span class="nav-user-meta" id="navUserMeta">Full Access</span>
+    </div>
+  </div>
+</div>
+
+<!-- NOTICE BOARD (AUTO DUES WITH PHOTOS + MANUAL) -->
+<div id="noticeBoardStrip" class="no-print show">
+  <div class="nb-label">📢 নোটিশ</div>
+  <div class="nb-view"><span class="nb-track" id="noticeBoardTrack"></span></div>
+</div>
+
+<!-- DRAWER -->
+<div class="sheet-drawer-backdrop no-print" id="sheetDrawerBackdrop" onclick="closeSheetDrawer()"></div>
+<aside class="sheet-drawer no-print" id="sheetDrawer">
+  <div class="sheet-drawer-header">
+    <h3>📑 ঘন্টা সমিতি (৮টি শিট)</h3>
+    <button class="drawer-close-btn" onclick="closeSheetDrawer()">✕</button>
+  </div>
+  <div class="sheet-drawer-list" id="tabsBar">
+    <button class="tab-btn tab-c1 active" data-sheet="dashboard" onclick="switchTab('dashboard', this)">📊 ড্যাশবোর্ড ও অ্যানালিটিক্স</button>
+    <button class="tab-btn tab-c2" data-sheet="dataEntry" onclick="switchTab('dataEntry', this)">📝 ডাটা এন্ট্রি ও পোস্টিং</button>
+    <button class="tab-btn tab-c3" data-sheet="dailySheet" onclick="switchTab('dailySheet', this)">📆 দৈনিক কালেকশন চার্ট</button>
+    <button class="tab-btn tab-c4" data-sheet="drawReg" onclick="switchTab('drawReg', this)">🎯 সাপ্তাহিক ড্র ও উত্তোলন</button>
+    <button class="tab-btn tab-c5" data-sheet="expenseReg" onclick="switchTab('expenseReg', this)">🧾 ব্যয় (Expenditure)</button>
+    <button class="tab-btn tab-c6" data-sheet="members" onclick="switchTab('members', this)">👥 সদস্য তালিকা ও ছবি</button>
+    <button class="tab-btn tab-c7" data-sheet="memberStmt" onclick="switchTab('memberStmt', this)">📄 সদস্যের স্টেটমেন্ট</button>
+    <button class="tab-btn tab-c8" data-sheet="openingBalance" onclick="switchTab('openingBalance', this)">🕰️ পূর্বের জমা ও ড্র এন্ট্রি</button>
+
+    <div class="logged-user-box">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0">
+        <span id="drawerUserAvatar"></span>
+        <div style="min-width:0">
+          <div id="drawerUserName" style="font-size:12.5px;font-weight:800;color:var(--primary-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Master Admin</div>
+          <div id="drawerUserMeta" style="font-size:10.5px;color:var(--muted);font-weight:600;">Full Access</div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-danger btn-sm" onclick="logoutAppLock()">🔒 Lock</button>
+    </div>
+
+    <div class="mode-switch-section">
+      <button class="mode-toggle-btn" id="dayNightToggleBtn" onclick="toggleDayNightMode()">
+        <span id="dayNightLabel">🌙 Night Mode চালু করুন</span>
+        <span id="dayNightBadge">Day ☀️</span>
+      </button>
+    </div>
+
+    <div class="bio-drawer-section">
+      <button type="button" class="bio-drawer-btn" id="bioDrawerToggleBtn" onclick="toggleMyFingerprint()">
+        <span>👆 ফিঙ্গারপ্রিন্ট লগইন চালু করুন</span><span id="bioStatusTag">OFF</span>
+      </button>
+      <button type="button" class="bio-drawer-btn" style="background:linear-gradient(135deg,#6366f1,#4338ca);box-shadow:0 3px 0 #312e81;" onclick="closeSheetDrawer(); openChangePwdModal();">
+        <span>🔑 পাসওয়ার্ড পরিবর্তন করুন</span><span>✏️</span>
+      </button>
+      <button type="button" id="pwaInstallBtn" class="bio-drawer-btn" style="display:none;background:linear-gradient(135deg,#10b981,#047857);box-shadow:0 3px 0 #064e3b;" onclick="triggerPwaInstall()">
+        <span>📲 অ্যাপ ইনস্টল করুন (Install App)</span><span>⬇</span>
+      </button>
+    </div>
+
+    <div class="app-config-section">
+      <button class="app-config-toggle" id="appConfigToggleBtn" onclick="toggleAppConfig()">
+        <span>⚙️ App Configure</span>
+        <span class="app-config-arrow" id="appConfigArrow">▾</span>
+      </button>
+      <div class="app-config-panel" id="appConfigPanel">
+        <button id="syncStatusPill" class="sync-pill warn" onclick="closeSheetDrawer(); openCloudModal();">☁️ Google Drive লিংক সেট করুন</button>
+        <button class="btn cfg-c1" onclick="syncFromCloud(true)">🔄 Sync Now (Drive)</button>
+        <button class="btn cfg-c9" onclick="closeSheetDrawer(); openThemeModal();">🎨 App Themes (১৮টি নতুন থিম)</button>
+        <button class="btn cfg-c8 master-only-cfg" onclick="closeSheetDrawer(); openAccessControlModal();">🛡️ সবার পাসওয়ার্ড ও অ্যাক্সেস কন্ট্রোল</button>
+        <button class="btn cfg-c11 master-only-cfg" onclick="closeSheetDrawer(); openPhotoModal();">🖼️ সদস্য ছবি আপলোড (Master)</button>
+        <button class="btn cfg-c2 master-only-cfg" onclick="closeSheetDrawer(); openDrawDayModal();">🎯 সাপ্তাহিক ড্র-এর দিন সেট (Master)</button>
+        <button class="btn cfg-c10 master-only-cfg" onclick="closeSheetDrawer(); openNoticeModal();">📢 নোটিশ ও সমিতি সেটিংস (Master)</button>
+        <button class="btn cfg-c12 master-only-cfg" onclick="closeSheetDrawer(); openAuditModal();">📋 অডিট লগ (Activity Log)</button>
+        <button class="btn cfg-c1" id="autoLockBtn" onclick="cycleAutoLockTimer()">⏱️ Auto-Lock: OFF</button>
+        <button class="btn cfg-c4" onclick="exportBackup()">💾 Backup JSON</button>
+        <button class="btn cfg-c5 master-only-cfg" onclick="document.getElementById('importFile').click()">📂 Restore JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+        <button class="btn cfg-c6" onclick="exportCurrentCSV()">⬇ Export CSV</button>
+        <button class="btn cfg-c7 master-only-cfg" onclick="closeSheetDrawer(); resetOriginalData();">↺ Reset Default Data</button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+  <div class="print-header" id="printHeader">
+    <h1 id="printMainTitle">ঘন্টা সমিতি</h1>
+    <p id="printSubTitle">জামান টাওয়ার, কুলিয়ারচর বাজার, কিশোরগঞ্জ • দৈনিক কালেকশন ও সাপ্তাহিক ড্র</p>
+    <p id="printSheetMeta" style="font-size:11px;margin-top:3px;"></p>
+  </div>
+
+  <!-- 1. DASHBOARD & ANALYTICS -->
+  <section id="sheet-dashboard" class="sheet active">
+    <div class="sheet-header">
+      <h2>ঘন্টা সমিতি — দৈনিক কালেকশন ও সাপ্তাহিক ড্র ড্যাশবোর্ড</h2>
+      <p>জামান টাওয়ার, কুলিয়ারচর বাজার, কিশোরগঞ্জ • প্রতিদিন কালেকশন এবং প্রতি <span class="dyn-draw-day">শনিবার</span> সাপ্তাহিক ড্র উত্তোলনের লাইভ হিসাব</p>
+    </div>
+
+    <div class="kpi-grid" id="dash-kpis"></div>
+    <div id="latestDayBanner" class="pro-coll-banner"></div>
+
+    <!-- Visual Analytics Row (v2/v3 upgrade) -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>📈 দৈনিক কালেকশন বনাম উত্তোলন ও ব্যয় (Visual Chart)</span></div>
+        <div class="chart-box" id="dash-svg-chart"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>🏆 শীর্ষ জমাকারী ও ব্যয়ের খাত (Top Mix)</span></div>
+        <div id="dash-mix-panel"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>১. তারিখভিত্তিক দৈনিক কালেকশন, সাপ্তাহিক ড্র ও ব্যয়ের সারসংক্ষেপ</span>
+      </div>
+      <div class="table-wrap">
+        <table id="dash-daily-table">
+          <thead>
+            <tr>
+              <th>তারিখ (বার)</th>
+              <th class="center">জমাকারী</th>
+              <th class="num">দৈনিক কালেকশন</th>
+              <th>সাপ্তাহিক ড্র বিজয়ী</th>
+              <th class="num">ড্র উত্তোলন</th>
+              <th class="num">ব্যয় (Expenditure)</th>
+              <th class="num">দৈনিক নিট</th>
+              <th class="num">সঞ্চিত স্থিতি</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>২. সাম্প্রতিক সাপ্তাহিক ড্র বিজয়ী (Weekly Draw Winners)</span></div>
+        <div class="table-wrap">
+          <table id="dash-draws-table">
+            <thead><tr><th>তারিখ</th><th>সদস্যের নাম</th><th class="num">উত্তোলন (৳)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>৩. ব্যয়ের খাতভিত্তিক বিভাজন (Expense Breakdown)</span></div>
+        <div class="table-wrap">
+          <table id="dash-exp-breakdown">
+            <thead><tr><th>ব্যয়ের খাত</th><th class="num">পরিমাণ (৳)</th></tr></thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-save-bar edit-only-flex no-print">
+      <span style="font-size:12px;font-weight:700;color:#065f46;">✅ অটো সেভ চালু আছে — ড্রাইভে সিঙ্ক করতে Save &amp; Sync ক্লিক করুন</span>
+      <button class="btn btn-save-3d" onclick="manualSaveAll()">💾 Save &amp; Sync</button>
+    </div>
+  </section>
+
+  <!-- 2. DATA ENTRY -->
+  <section id="sheet-dataEntry" class="sheet">
+    <div class="sheet-header">
+      <h2>কেন্দ্রীয় ডাটা এন্ট্রি ও অটো পোস্টিং প্যানেল</h2>
+      <p>একই ফর্ম থেকে দৈনিক কালেকশন, সাপ্তাহিক ড্র উত্তোলন এবং ব্যয় (Expenditure) পোস্টিং দিন</p>
+    </div>
+    <div class="kpi-grid" id="de-kpis"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>১. নতুন লেনদেন এন্ট্রি ফর্ম</span></div>
+        <div class="readonly-only-block readonly-lock-note no-print">
+          ℹ️ আপনার অ্যাকাউন্টটি শুধুমাত্র দেখার (View-Only) জন্য। পোস্টিং দেওয়ার জন্য এডমিন অ্যাক্সেস প্রয়োজন।
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>পোস্টিং ধরন (Entry Type) *</label>
+            <select id="de-type" onchange="onDeTypeChange()">
+              <option value="Daily Collection">দৈনিক কালেকশন (Daily Collection)</option>
+              <option value="Weekly Draw">সাপ্তাহিক ড্র / উত্তোলন (Weekly Draw)</option>
+              <option value="Expenditure">ব্যয় / খরচ (Expenditure)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>তারিখ (Date) *</label>
+            <input type="date" id="de-date">
+          </div>
+          <div class="form-group" id="de-member-wrap">
+            <label>সদস্যের নাম (Member) *</label>
+            <select id="de-member" onchange="onDeMemberChange()"></select>
+          </div>
+          <div class="form-group" id="de-expcat-wrap" style="display:none">
+            <label>ব্যয়ের খাত (Expense Category) *</label>
+            <select id="de-expcat">
+              <option value="আপ্যায়ন ও নাশতা">আপ্যায়ন ও নাশতা</option>
+              <option value="খাতা-কলম ও স্টেশনারি">খাতা-কলম ও স্টেশনারি</option>
+              <option value="ড্র পরিচালনা খরচ">ড্র পরিচালনা খরচ</option>
+              <option value="যাতায়াত ও অন্যান্য">যাতায়াত ও অন্যান্য</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>টাকার পরিমাণ (Amount ৳) *</label>
+            <input type="number" id="de-amount" value="500" step="1" min="1">
+          </div>
+          <div class="form-group">
+            <label>স্বাক্ষর / বিবরণ / মন্তব্য</label>
+            <input type="text" id="de-note" placeholder="যেমন: নগদ জমা / স্বাক্ষরিত / খরচের বিবরণ">
+          </div>
+        </div>
+        <div class="edit-only-flex no-print" style="margin-top:14px;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-success" onclick="postTransaction()">▶ POST ENTRY</button>
+          <button class="btn btn-primary" onclick="bulkCollectDay()">⚡ এই তারিখে সবার দৈনিক জমা দিন</button>
+          <button class="btn btn-danger" onclick="clearDeForm()">↺ CLEAR</button>
+        </div>
+        <div id="de-status" class="status-banner"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>২. দৈনিক কালেকশন ও সাপ্তাহিক ড্র নিয়মাবলী</span></div>
+        <ul style="padding-left:18px;font-size:12.5px;color:var(--muted);line-height:1.85;">
+          <li><strong>দৈনিক কালেকশন:</strong> প্রতিদিন সদস্যদের কাছ থেকে জমানো টাকা <b>Daily Collection</b> হিসেবে এন্ট্রি করুন। চাইলে ১ ক্লিকে সবার নির্ধারিত দৈনিক জমা পোস্ট করতে পারবেন।</li>
+          <li><strong>সাপ্তাহিক ড্র (প্রতি <span class="dyn-draw-day">শনিবার</span>):</strong> সারা সপ্তাহের জমানো টাকা সপ্তাহে একবার (<span class="dyn-draw-day">শনিবার</span>) ড্র-এর মাধ্যমে একজন সদস্য উত্তোলন করবেন — তা <b>Weekly Draw</b> ঘরে এন্ট্রি দিন।</li>
+          <li><strong>ব্যয় (Expenditure):</strong> সমিতির যেকোনো খরচ ব্যয়ের ঘরে রাখুন, যা মোট ব্যয় ও ফান্ড স্থিতি থেকে স্বয়ংক্রিয়ভাবে সমন্বয় হবে।</li>
+          <li><strong>ডিজিটাল মানি রিসিট:</strong> প্রতিটি পোস্টিং-এর পাশে থাকা <b>🧾 রিসিট</b> বাটনে ক্লিক করে ডিজিটাল মানি রিসিট দেখতে ও প্রিন্ট করতে পারবেন।</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>৩. সাম্প্রতিক পোস্টিং লগ (Transaction Log)</span>
+        <div class="filter-bar no-print" style="margin:0;">
+          <input type="text" id="de-log-search" placeholder="নাম বা বিবরণ খুঁজুন..." oninput="renderDataEntry()">
+          <select id="de-log-type" onchange="renderDataEntry()">
+            <option value="">সকল ধরন</option>
+            <option value="Daily Collection">Daily Collection</option>
+            <option value="Weekly Draw">Weekly Draw</option>
+            <option value="Expenditure">Expenditure</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="de-log-table">
+          <thead>
+            <tr>
+              <th class="center">SL</th>
+              <th>পোস্টিং সময়</th>
+              <th>ধরন</th>
+              <th>তারিখ</th>
+              <th>সদস্য / খাত</th>
+              <th>বিবরণ / স্বাক্ষর</th>
+              <th class="num">টাকা (৳)</th>
+              <th>পোস্টিংকারী</th>
+              <th class="center no-print">রিসিট / Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. DAILY COLLECTION CHART (+ 7-DAY MATRIX VIEW) -->
+  <section id="sheet-dailySheet" class="sheet">
+    <div class="sheet-header">
+      <h2>দৈনিক কালেকশন চার্ট — ঘন্টা সমিতি</h2>
+      <p>জামান টাওয়ার, কুলিয়ারচর বাজার, কিশোরগঞ্জ • প্রতিদিনের কালেকশন চার্ট ও ৭ দিনের সাপ্তাহিক ম্যাট্রিক্স</p>
+    </div>
+
+    <div class="card">
+      <div class="filter-bar no-print" style="justify-content:space-between;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <div class="view-pills">
+            <button type="button" id="pillDailyView" class="view-pill active" onclick="setDailyChartMode('daily')">📄 দৈনিক চার্ট</button>
+            <button type="button" id="pillMatrixView" class="view-pill" onclick="setDailyChartMode('matrix')">🗓️ ৭ দিনের (সাপ্তাহিক) গ্রিড</button>
+          </div>
+          <select id="ds-date-select" onchange="renderDailySheet()"></select>
+          <input type="date" id="ds-new-date" class="edit-only" title="নতুন তারিখ যোগ করুন">
+          <button class="btn btn-primary btn-sm edit-only" onclick="addNewCollectionDate()">➕ নতুন তারিখ</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button class="btn btn-success btn-sm edit-only" onclick="markAllPaidForSelectedDate()">✅ সবাইকে জমা করুন</button>
+          <button class="btn btn-outline btn-sm" onclick="handlePrint()">🖨 চার্ট প্রিন্ট</button>
+        </div>
+      </div>
+
+      <div id="ds-daily-container">
+        <div style="text-align:center;margin-bottom:12px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--primary-light);">
+          <div style="font-size:17px;font-weight:800;color:var(--primary-dark);">ঘন্টা সমিতি</div>
+          <div style="font-size:12px;color:var(--muted);">জামান টাওয়ার, কুলিয়ারচর বাজার, কিশোরগঞ্জ</div>
+          <div id="ds-chart-date-label" style="font-size:13.5px;font-weight:700;color:var(--primary);margin-top:3px;">দৈনিক কালেকশন • তারিখ: ০৫.১২.২০২৬</div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="daily-chart-table">
+            <thead>
+              <tr>
+                <th class="center" style="width:55px;">ক্রমিক</th>
+                <th style="width:115px;">তারিখ</th>
+                <th>সদস্যের নাম</th>
+                <th class="num" style="width:115px;">জমা (৳)</th>
+                <th class="center" style="width:130px;">স্বাক্ষর / স্ট্যাটাস</th>
+                <th class="center no-print" style="width:175px;">রিসিট / কুইক এডিট</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div id="ds-matrix-container" style="display:none;">
+        <div style="font-size:12.5px;font-weight:700;color:var(--primary-dark);margin-bottom:8px;" id="ds-matrix-title">🗓️ সর্বশেষ ৭টি কালেকশন তারিখের সামগ্রিক গ্রিড</div>
+        <div class="table-wrap">
+          <table id="daily-matrix-table">
+            <thead></thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. WEEKLY DRAW REGISTER -->
+  <section id="sheet-drawReg" class="sheet">
+    <div class="sheet-header">
+      <h2>সাপ্তাহিক ড্র ও উত্তোলন রেজিস্টার (Weekly Draw — প্রতি <span class="dyn-draw-day">শনিবার</span>)</h2>
+      <p>প্রতিদিন জমানো টাকা সপ্তাহে একবার ড্র-এর মাধ্যমে কে উত্তোলন করলেন এবং কারা বাকি আছেন তার হিসাব</p>
+    </div>
+
+    <div class="draw-spinner-box no-print">
+      <div style="font-size:13px;font-weight:700;color:var(--primary-dark);">🎲 সাপ্তাহিক লাকি ড্র (যারা এখনো বর্তমান চক্রে ড্র পাননি)</div>
+      <div id="luckyDrawResult" class="draw-spinner-name">ড্র করতে নিচের বাটনে ক্লিক করুন</div>
+      <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-warning" onclick="runLuckyDraw()">🎲 র‍্যান্ডম ড্র করুন</button>
+        <button class="btn btn-success edit-only" id="btnConfirmDrawWinner" style="display:none" onclick="confirmLuckyWinner()">✅ বিজয়ীকে উত্তোলন লিস্টে যোগ করুন</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>১. সাপ্তাহিক ড্র উত্তোলন তালিকা (Draw History)</span>
+          <button class="btn btn-success btn-sm edit-only no-print" onclick="openQuickDrawModal()">➕ ড্র এন্ট্রি দিন</button>
+        </div>
+        <div class="table-wrap">
+          <table id="draw-history-table">
+            <thead>
+              <tr>
+                <th class="center">ড্র নং</th>
+                <th>তারিখ</th>
+                <th>বিজয়ী সদস্যের নাম</th>
+                <th class="num">উত্তোলিত টাকা (৳)</th>
+                <th>মন্তব্য</th>
+                <th class="center no-print">রিসিট / Action</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>২. সদস্যদের ড্র স্ট্যাটাস (ড্র পেয়েছে / বাকি আছে)</span></div>
+        <div class="table-wrap">
+          <table id="draw-status-table">
+            <thead>
+              <tr>
+                <th class="center">ক্রমিক</th>
+                <th>সদস্যের নাম</th>
+                <th class="center">ড্র স্ট্যাটাস</th>
+                <th>প্রাপ্ত তারিখ</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. EXPENSE REGISTER -->
+  <section id="sheet-expenseReg" class="sheet">
+    <div class="sheet-header">
+      <h2>ব্যয় / এক্সপেন্ডিচার রেজিস্টার (Expense Register)</h2>
+      <p>সমিতির সকল আনুষঙ্গিক খরচ (আপ্যায়ন, খাতা-কলম, ড্র পরিচালনা খরচ ইত্যাদি)</p>
+    </div>
+    <div class="card">
+      <div class="filter-bar no-print">
+        <select id="exp-cat-filter" onchange="renderExpenseReg()">
+          <option value="">সকল খাত</option>
+          <option value="আপ্যায়ন ও নাশতা">আপ্যায়ন ও নাশতা</option>
+          <option value="খাতা-কলম ও স্টেশনারি">খাতা-কলম ও স্টেশনারি</option>
+          <option value="ড্র পরিচালনা খরচ">ড্র পরিচালনা খরচ</option>
+          <option value="যাতায়াত ও অন্যান্য">যাতায়াত ও অন্যান্য</option>
+        </select>
+        <input type="text" id="exp-search" placeholder="বিবরণ খুঁজুন..." oninput="renderExpenseReg()">
+        <button class="btn btn-danger btn-sm edit-only" onclick="openQuickExpModal()">➕ নতুন ব্যয় যোগ</button>
+      </div>
+      <div class="table-wrap">
+        <table id="expense-table">
+          <thead>
+            <tr>
+              <th class="center">SL</th>
+              <th>তারিখ</th>
+              <th>খাত (Category)</th>
+              <th>বিবরণ (Description)</th>
+              <th class="num">টাকা (৳)</th>
+              <th>পোস্টিংকারী</th>
+              <th class="center no-print">রিসিট / Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. MEMBERS DIRECTORY -->
+  <section id="sheet-members" class="sheet">
+    <div class="sheet-header">
+      <h2>সদস্য তালিকা ও অনুসন্ধান (Member Directory)</h2>
+      <p>ঘন্টা সমিতির সকল সদস্যের তালিকা, দৈনিক জমার হার, মোট জমা ও সাপ্তাহিক ড্র স্ট্যাটাস</p>
+    </div>
+    <div class="card">
+      <div class="filter-bar no-print">
+        <input type="text" id="mem-search" placeholder="সদস্যের নাম বা আইডি খুঁজুন..." oninput="renderMembersDir()">
+        <button class="btn btn-success btn-sm edit-only" onclick="openAddMemberModal()">➕ নতুন সদস্য যোগ করুন</button>
+      </div>
+      <div class="table-wrap">
+        <table id="members-table">
+          <thead>
+            <tr>
+              <th class="center">ক্রমিক</th>
+              <th class="center">আইডি</th>
+              <th>সদস্যের নাম</th>
+              <th>মোবাইল</th>
+              <th class="num">দৈনিক হার</th>
+              <th class="center">জমার দিন</th>
+              <th class="num">মোট জমা (৳)</th>
+              <th class="center">ড্র স্ট্যাটাস</th>
+              <th class="center edit-only-cell no-print">Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. MEMBER STATEMENT -->
+  <section id="sheet-memberStmt" class="sheet">
+    <div class="sheet-header">
+      <h2>সদস্যের ব্যক্তিগত স্টেটমেন্ট (Member Statement)</h2>
+      <p>যেকোনো সদস্যের দৈনিক কালেকশন ও সাপ্তাহিক ড্র উত্তোলনের বিস্তারিত হিসাব ও প্রিন্ট</p>
+    </div>
+    <div class="card">
+      <div class="filter-bar no-print">
+        <label style="font-weight:700;">সদস্য নির্বাচন করুন:</label>
+        <select id="stmt-member-select" onchange="renderMemberStmt()"></select>
+        <button class="btn btn-outline btn-sm" onclick="handlePrint()">🖨 স্টেটমেন্ট প্রিন্ট</button>
+      </div>
+      <div id="stmt-summary-box" style="padding:12px 14px;background:var(--primary-light);border-radius:10px;margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-weight:700;"></div>
+      <div class="table-wrap">
+        <table id="stmt-table">
+          <thead>
+            <tr>
+              <th class="center">SL</th>
+              <th>তারিখ</th>
+              <th>ধরন</th>
+              <th>স্বাক্ষর / মন্তব্য</th>
+              <th class="num">টাকা (৳)</th>
+              <th class="center no-print">রিসিট</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. PREVIOUS / OPENING BALANCE & DRAWS -->
+  <section id="sheet-openingBalance" class="sheet">
+    <div class="sheet-header">
+      <h2>🕰️ পূর্বের জমা ও ড্র এন্ট্রি (Opening Balance &amp; Previous Draws)</h2>
+      <p>সমিতি শুরু থেকে আজ পর্যন্ত কার কত টাকা পূর্বে জমা আছে এবং কে কতবার কত টাকা ড্র পেয়েছেন তার প্রারম্ভিক হিসাব</p>
+    </div>
+
+    <div class="kpi-grid" id="ob-kpis"></div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>সদস্যভিত্তিক পূর্বের জমা ও ড্র-এর হিসাব</span>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;" class="no-print">
+          <button class="btn btn-success btn-sm edit-only" onclick="saveAllOpeningBalances()">💾 সব পরিবর্তন সেভ করুন</button>
+          <button class="btn btn-outline btn-sm" onclick="handlePrint()">🖨 প্রিন্ট</button>
+        </div>
+      </div>
+
+      <div id="ob-access-note" class="readonly-lock-note no-print" style="display:none;">
+        🔒 এই পাতায় এন্ট্রি বা পরিবর্তন করার অ্যাক্সেস আপনার নেই। শুধুমাত্র Master Admin অথবা অনুমোদিত এডিটর এটি পরিবর্তন করতে পারবেন।
+      </div>
+
+      <div class="filter-bar no-print">
+        <input type="text" id="ob-search" placeholder="সদস্যের নাম বা আইডি খুঁজুন..." oninput="renderOpeningBalance()">
+      </div>
+
+      <div class="table-wrap">
+        <table id="opening-balance-table">
+          <thead>
+            <tr>
+              <th class="center">ক্রমিক</th>
+              <th>সদস্যের নাম</th>
+              <th class="num">পূর্বের জমা (৳)</th>
+              <th class="center">পূর্বে ড্র সংখ্যা (বার)</th>
+              <th class="num">পূর্বে মোট ড্র উত্তোলন (৳)</th>
+              <th>মন্তব্য / পূর্বের বিবরণ</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+
+      <div class="sheet-save-bar edit-only-flex no-print" id="ob-save-bar">
+        <span style="font-size:12px;font-weight:700;color:#065f46;">✅ পরিবর্তনগুলো সেভ করলে ড্যাশবোর্ড, সদস্য তালিকা ও স্টেটমেন্টে স্বয়ংক্রিয়ভাবে যোগ হয়ে যাবে</span>
+        <button class="btn btn-save-3d" onclick="saveAllOpeningBalances()">💾 সব সেভ ও সিঙ্ক করুন</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="app-footer">ঘন্টা সমিতি • জামান টাওয়ার, কুলিয়ারচর বাজার, কিশোরগঞ্জ • দৈনিক কালেকশন ও সাপ্তাহিক ড্র সফটওয়্যার</div>
+</div>
+
+<!-- TOAST -->
+<div id="liveSyncToast" class="live-sync-toast"></div>
+
+<!-- MODAL: COMMAND PALETTE (Ctrl+K) -->
+<div class="modal-backdrop" id="cmdModal">
+  <div class="modal">
+    <h3>🔍 দ্রুত অনুসন্ধান (সদস্য বা শিট খুঁজুন)</h3>
+    <input type="text" id="cmdSearchInput" placeholder="সদস্যের নাম, আইডি বা শিটের নাম লিখুন..." oninput="renderCmdResults()">
+    <div id="cmdResults" style="max-height:52vh;overflow-y:auto;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('cmdModal')">বন্ধ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: DIGITAL RECEIPT -->
+<div class="modal-backdrop" id="receiptModal">
+  <div class="modal">
+    <div id="receiptContent" class="receipt-paper"></div>
+    <div class="modal-actions no-print">
+      <button class="btn btn-outline" onclick="closeModal('receiptModal')">বন্ধ করুন</button>
+      <button class="btn btn-primary" onclick="printReceipt()">🖨 রিসিট প্রিন্ট করুন</button>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- MODAL: GOOGLE DRIVE SYNC (CUSTOMIZABLE LINK) -->
+<div class="modal-backdrop" id="cloudModal">
+  <div class="modal modal-lg">
+    <h3>☁️ Google Drive কাস্টমাইজ ও অটো সিঙ্ক সেটিংস</h3>
+    <p>আপনি নিজের Google Drive-এ সমিতির সব তথ্য অটো সেভ রাখতে পারবেন। শুধু আপনার Apps Script Web App লিংকটি নিচে বসিয়ে সেভ করুন।</p>
+
+    <div class="cloud-step">
+      <strong>ধাপ ১: আপনার Google Drive লিংক (Web App URL) বসান</strong>
+      <div style="margin-top:8px;">
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Primary Google Drive Web App URL *</label>
+        <input type="url" id="cloudUrl1" placeholder="https://script.google.com/macros/s/....../exec">
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Secondary Backup Drive URL (ঐচ্ছিক)</label>
+        <input type="url" id="cloudUrl2" placeholder="দ্বিতীয় ব্যাকআপ ড্রাইভ লিংক (না দিলে ফাঁকা রাখুন)">
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Apps Script সিকিউরিটি পাসওয়ার্ড (EDIT_PASSWORD)</label>
+        <input type="text" id="cloudSecretPass" placeholder="যেমন: 2026">
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+        <button class="btn btn-success" onclick="saveCloudConfig()">💾 লিংক সেভ করুন</button>
+        <button class="btn btn-primary" onclick="syncFromCloud(true)">⬇ Drive থেকে লোড করুন</button>
+        <button class="btn btn-warning" onclick="pushToCloud(true)">⬆ Drive-এ সেভ (Push) করুন</button>
+      </div>
+      <div id="cloudStatusMsg" class="status-banner"></div>
+    </div>
+
+    <div class="cloud-step">
+      <strong>ধাপ ২: নিজের Google Drive সেটআপ করার Apps Script কোড</strong>
+      <p style="margin:5px 0;font-size:11.5px;">১. <a href="https://script.google.com" target="_blank" style="color:var(--primary);font-weight:700;">script.google.com</a> → New Project → নিচের কোড পেস্ট করুন।<br>২. Deploy → New Deployment → Web App → Execute as: <b>Me</b>, Who has access: <b>Anyone</b> → Deploy → প্রাপ্ত URL উপরের ঘরে বসান।</p>
+      <div class="code-box" id="gasCodeBox">const FOLDER_NAME = 'Ghonta_Somiti_Cloud';
+const FILE_NAME = 'Ghonta_Somiti_Live_Data.json';
+const EDIT_PASSWORD = '2026';
+
+function getOrCreateFolder_() {
+  const it = DriveApp.getFoldersByName(FOLDER_NAME);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER_NAME);
+}
+function getDataFile_(folder) {
+  const it = folder.getFilesByName(FILE_NAME);
+  return it.hasNext() ? it.next() : null;
+}
+function jsonOut_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+function doGet(e) {
+  try {
+    const folder = getOrCreateFolder_();
+    const file = getDataFile_(folder);
+    if (!file) return jsonOut_({ status: 'empty' });
+    return jsonOut_({ status: 'ok', data: JSON.parse(file.getBlob().getDataAsString('UTF-8')) });
+  } catch (err) {
+    return jsonOut_({ status: 'error', message: String(err) });
+  }
+}
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    if (String(payload.editPass) !== EDIT_PASSWORD) {
+      return jsonOut_({ status: 'error', message: 'Invalid password' });
+    }
+    const folder = getOrCreateFolder_();
+    const text = JSON.stringify(payload.data, null, 2);
+    let file = getDataFile_(folder);
+    if (file) file.setContent(text);
+    else folder.createFile(FILE_NAME, text, MimeType.PLAIN_TEXT);
+    return jsonOut_({ status: 'ok', savedAt: new Date().toISOString() });
+  } catch (err) {
+    return jsonOut_({ status: 'error', message: String(err) });
+  }
+}</div>
+      <button class="btn btn-outline btn-sm" onclick="copyGasCode()">📋 Apps Script কোড কপি করুন</button>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('cloudModal')">বন্ধ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: THEMES (18 REFRESHED THEMES) -->
+<div class="modal-backdrop" id="themeModal">
+  <div class="modal modal-lg">
+    <h3>🎨 App Themes (১৮টি আপডেটেড প্রিমিয়াম থিম)</h3>
+    <p>পছন্দের কালার থিম নির্বাচন করুন — সাথে সাথে পুরো সফটওয়্যারে প্রয়োগ হবে।</p>
+    <div class="theme-grid" id="themeGrid"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('themeModal')">বন্ধ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CHANGE MY PASSWORD (FOR ALL USERS) -->
+<div class="modal-backdrop" id="changePwdModal">
+  <div class="modal">
+    <h3>🔑 পাসওয়ার্ড পরিবর্তন করুন</h3>
+    <p id="changePwdUserNote" style="font-weight:700;color:var(--primary-dark);"></p>
+    <input type="password" id="oldUserPwd" placeholder="বর্তমান পাসওয়ার্ড লিখুন">
+    <input type="password" id="newUserPwd" placeholder="নতুন পাসওয়ার্ড লিখুন (কমপক্ষে ৪ অক্ষর)">
+    <input type="password" id="confirmUserPwd" placeholder="নতুন পাসওয়ার্ড পুনরায় লিখুন" onkeydown="if(event.key==='Enter') saveMyNewPwd()">
+    <div id="changePwdMsg" class="status-banner"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('changePwdModal')">বাতিল</button>
+      <button class="btn btn-success" onclick="saveMyNewPwd()">💾 পরিবর্তন করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ACCESS CONTROL & ALL PASSWORDS (MASTER ADMIN) -->
+<div class="modal-backdrop" id="accessControlModal">
+  <div class="modal modal-lg">
+    <h3>🛡️ সবার পাসওয়ার্ড ও অ্যাক্সেস কন্ট্রোল (Master Admin)</h3>
+    <p>একবার লগইন করলেই নির্ধারিত অ্যাক্সেস অনুযায়ী সরাসরি কাজ করা যাবে — আলাদা এডিট মোড বা দ্বিতীয় পাসওয়ার্ড লাগবে না।</p>
+
+    <div class="ac-section">
+      <div class="ac-section-title">১. শিট ভিজিবিলিটি কন্ট্রোল</div>
+      <div class="ac-toggle-grid" id="acSheetToggles"></div>
+    </div>
+
+    <div class="ac-section">
+      <div class="ac-section-title">২. রোল-ভিত্তিক এডিটর যোগ করুন (লগইন করলেই সরাসরি অ্যাক্সেস পাবে)</div>
+      <div class="form-grid">
+        <input type="text" id="acRoleName" placeholder="এডিটরের নাম (যেমন: ক্যাশিয়ার)">
+        <input type="text" id="acRolePwd" placeholder="লগইন পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর)">
+      </div>
+      <div class="ac-toggle-grid" id="acRolePerms" style="margin-bottom:10px;">
+        <label class="ac-perm-label"><span>📝 ডাটা এন্ট্রি</span><input type="checkbox" value="dataEntry" checked></label>
+        <label class="ac-perm-label"><span>📆 দৈনিক চার্ট</span><input type="checkbox" value="dailySheet" checked></label>
+        <label class="ac-perm-label"><span>🎯 সাপ্তাহিক ড্র</span><input type="checkbox" value="drawReg"></label>
+        <label class="ac-perm-label"><span>🧾 ব্যয় রেজিস্টার</span><input type="checkbox" value="expenseReg"></label>
+        <label class="ac-perm-label"><span>👥 সদস্য তালিকা</span><input type="checkbox" value="members"></label>
+        <label class="ac-perm-label"><span>🕰️ পূর্বের জমা ও ড্র</span><input type="checkbox" value="openingBalance"></label>
+      </div>
+      <button class="btn btn-success btn-sm" onclick="addAccessRole()">➕ এডিটর রোল যোগ করুন</button>
+    </div>
+
+    <div class="ac-section">
+      <div class="ac-section-title">৩. সংরক্ষিত এডিটর ও মাস্টার পাসওয়ার্ড</div>
+      <div id="acMasterPwdView" style="margin-bottom:8px;"></div>
+      <div id="acRolesList"></div>
+    </div>
+
+    <div class="ac-section">
+      <div class="ac-section-title">৪. সকল সদস্যের পাসওয়ার্ড তালিকা (শুধু এডমিন দেখতে পারবেন)</div>
+      <input type="text" id="acMemPwdSearch" placeholder="সদস্যের নাম বা আইডি খুঁজুন..." oninput="renderAdminMemberPasswords()" style="margin-bottom:8px;">
+      <div class="table-wrap" style="max-height:240px;overflow-y:auto;">
+        <table id="ac-members-pwd-table">
+          <thead>
+            <tr>
+              <th class="center">ক্রমিক</th>
+              <th>সদস্যের নাম</th>
+              <th class="center">আইডি</th>
+              <th class="center">বর্তমান পাসওয়ার্ড</th>
+              <th class="center">অ্যাকশন</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('accessControlModal')">বন্ধ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: MEMBER PHOTOS (MASTER ONLY) -->
+<div class="modal-backdrop" id="photoModal">
+  <div class="modal modal-lg">
+    <h3>🖼️ সদস্য ছবি আপলোড (Master Admin)</h3>
+    <p>সদস্যদের ছবি আপলোড করুন — ছবিগুলো অটো-কম্প্রেস হয়ে তালিকা, স্টেটমেন্ট, লগইন পপআপ ও নোটিশ বোর্ডে দেখাবে।</p>
+    <div id="photoListWrap" style="max-height:58vh;overflow-y:auto;"></div>
+    <input type="file" id="hiddenPhotoFile" accept="image/*" style="display:none" onchange="handlePhotoFileSelect(event)">
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('photoModal')">বন্ধ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: WEEKLY DRAW DAY SETTING (MASTER ADMIN) -->
+<div class="modal-backdrop" id="drawDayModal">
+  <div class="modal">
+    <h3>🎯 সাপ্তাহিক ড্র-এর দিন নির্ধারণ (Master Admin)</h3>
+    <p>এখান থেকে যে বার নির্বাচন করবেন, সফটওয়্যারের লগইন পেজ, টপবার, ড্যাশবোর্ড, ড্র রেজিস্টার, নোটিশ বোর্ড ও প্রিন্টসহ সব জায়গায় সেই বার দেখাবে।</p>
+    <label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:5px;">সাপ্তাহিক ড্র-এর বার নির্বাচন করুন *</label>
+    <select id="cfgDrawDaySelect">
+      <option value="শনিবার">শনিবার (Saturday)</option>
+      <option value="রবিবার">রবিবার (Sunday)</option>
+      <option value="সোমবার">সোমবার (Monday)</option>
+      <option value="মঙ্গলবার">মঙ্গলবার (Tuesday)</option>
+      <option value="বুধবার">বুধবার (Wednesday)</option>
+      <option value="বৃহস্পতিবার">বৃহস্পতিবার (Thursday)</option>
+      <option value="শুক্রবার">শুক্রবার (Friday)</option>
+    </select>
+    <div id="drawDayStatusMsg" class="status-banner"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('drawDayModal')">বাতিল</button>
+      <button class="btn btn-success" onclick="saveDrawDaySetting()">💾 ড্র-এর দিন সেভ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: NOTICE & APP INFO -->
+<div class="modal-backdrop" id="noticeModal">
+  <div class="modal">
+    <h3>📢 নোটিশ বোর্ড ও সমিতির তথ্য</h3>
+    <label style="font-size:12px;font-weight:700;">সমিতির শিরোনাম</label>
+    <input type="text" id="cfgMainTitle">
+    <label style="font-size:12px;font-weight:700;">ঠিকানা / উপ-শিরোনাম</label>
+    <input type="text" id="cfgMainSub">
+    <label class="ac-toggle-item" style="margin-bottom:10px;">
+      <span>🤖 অটোমেটিক ফান্ড ও বকেয়া নোটিশ (ছবিসহ)</span>
+      <input type="checkbox" id="cfgAutoNotice">
+    </label>
+    <label style="font-size:12px;font-weight:700;">ম্যানুয়াল নোটিশ বার্তা</label>
+    <textarea id="cfgNoticeText" rows="3"></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('noticeModal')">বাতিল</button>
+      <button class="btn btn-success" onclick="saveNoticeSettings()">💾 সেভ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: AUDIT LOG -->
+<div class="modal-backdrop" id="auditModal">
+  <div class="modal modal-lg">
+    <h3>📋 অডিট লগ (Activity History)</h3>
+    <div id="auditListWrap" style="max-height:58vh;overflow-y:auto;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-danger btn-sm" onclick="clearAuditLog()">🗑 লগ ক্লিয়ার</button>
+      <button class="btn btn-outline" onclick="closeModal('auditModal')">বন্ধ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD / EDIT MEMBER -->
+<div class="modal-backdrop" id="memberModal">
+  <div class="modal">
+    <h3 id="memberModalTitle">➕ নতুন সদস্য যোগ করুন</h3>
+    <input type="hidden" id="editMemberIdx" value="-1">
+    <label style="font-size:12px;font-weight:700;">সদস্যের নাম *</label>
+    <input type="text" id="memNameInput" placeholder="সদস্যের নাম লিখুন">
+    <label style="font-size:12px;font-weight:700;">সদস্য আইডি (৪ ডিজিট লগইন আইডি)</label>
+    <input type="text" id="memIdInput" placeholder="যেমন: 0023">
+    <label style="font-size:12px;font-weight:700;">দৈনিক জমার হার (৳)</label>
+    <input type="number" id="memShareInput" value="500">
+    <label style="font-size:12px;font-weight:700;">মোবাইল নম্বর (ঐচ্ছিক)</label>
+    <input type="text" id="memPhoneInput" placeholder="01XXXXXXXXX">
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('memberModal')">বাতিল</button>
+      <button class="btn btn-success" onclick="saveMember()">💾 সেভ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: QUICK DRAW ENTRY -->
+<div class="modal-backdrop" id="quickDrawModal">
+  <div class="modal">
+    <h3>🎯 সাপ্তাহিক ড্র / উত্তোলন এন্ট্রি</h3>
+    <label style="font-size:12px;font-weight:700;">তারিখ (<span class="dyn-draw-day">শনিবার</span>) *</label>
+    <input type="date" id="qd-date">
+    <label style="font-size:12px;font-weight:700;">বিজয়ী সদস্য নির্বাচন *</label>
+    <select id="qd-member"></select>
+    <label style="font-size:12px;font-weight:700;">উত্তোলিত টাকার পরিমাণ (৳) *</label>
+    <input type="number" id="qd-amount" value="11000">
+    <label style="font-size:12px;font-weight:700;">মন্তব্য</label>
+    <input type="text" id="qd-note" placeholder="যেমন: ১ম সাপ্তাহিক ড্র বিজয়ী">
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('quickDrawModal')">বাতিল</button>
+      <button class="btn btn-success" onclick="saveQuickDraw()">💾 ড্র সেভ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: QUICK EXPENSE ENTRY -->
+<div class="modal-backdrop" id="quickExpModal">
+  <div class="modal">
+    <h3>🧾 নতুন ব্যয় (Expenditure) যোগ করুন</h3>
+    <label style="font-size:12px;font-weight:700;">তারিখ *</label>
+    <input type="date" id="qe-date">
+    <label style="font-size:12px;font-weight:700;">ব্যয়ের খাত *</label>
+    <select id="qe-cat">
+      <option value="আপ্যায়ন ও নাশতা">আপ্যায়ন ও নাশতা</option>
+      <option value="খাতা-কলম ও স্টেশনারি">খাতা-কলম ও স্টেশনারি</option>
+      <option value="ড্র পরিচালনা খরচ">ড্র পরিচালনা খরচ</option>
+      <option value="যাতায়াত ও অন্যান্য">যাতায়াত ও অন্যান্য</option>
+    </select>
+    <label style="font-size:12px;font-weight:700;">বিবরণ *</label>
+    <input type="text" id="qe-desc" placeholder="খরচের বিবরণ লিখুন">
+    <label style="font-size:12px;font-weight:700;">টাকার পরিমাণ (৳) *</label>
+    <input type="number" id="qe-amount" placeholder="0">
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('quickExpModal')">বাতিল</button>
+      <button class="btn btn-danger" onclick="saveQuickExp()">💾 ব্যয় সেভ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: UNPAID LIST -->
+<div class="modal-backdrop" id="unpaidModal">
+  <div class="modal">
+    <h3 id="unpaidModalTitle">📋 দৈনিক বকেয়া ও আদায় তালিকা</h3>
+    <div id="unpaidModalBody" style="max-height:60vh;overflow-y:auto;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('unpaidModal')">বন্ধ করুন</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'ghonta_somiti_v5_daily_data';
+const THEME_KEY = 'ghonta_somiti_v5_theme';
+const MODE_KEY = 'ghonta_somiti_v5_mode';
+const CLOUD_KEY = 'ghonta_somiti_v5_cloud';
+const BIO_KEY = 'ghonta_somiti_v5_bio';
+const NUMLANG_KEY = 'ghonta_somiti_v5_bn_num';
+const AUTOLOCK_KEY = 'ghonta_somiti_v5_autolock';
+const AUDIT_KEY = 'ghonta_somiti_v5_audit';
+
+/* 18 Refreshed Premium Themes */
+const APP_THEMES = [
+  { id: 'jade',      name: '1. Jade Emerald',    primary: '#0d5c63', dark: '#073b40', light: '#e4f4f5', accent: '#0f9d7a', accentHover: '#0a7d60', headerAccent: '#14b8a6', topbar: 'linear-gradient(125deg, #073b40 0%, #0d5c63 48%, #0f9d7a 100%)', th: 'linear-gradient(180deg, #162436 0%, #0c1522 100%)', nav: 'linear-gradient(90deg, #ffffff 0%, #edfafa 100%)', hdr: 'linear-gradient(135deg, #e4f4f5 0%, #ffffff 100%)' },
+  { id: 'sapphire',  name: '2. Midnight Sapphire',primary: '#1e40af', dark: '#172554', light: '#dbeafe', accent: '#0284c7', accentHover: '#0369a1', headerAccent: '#38bdf8', topbar: 'linear-gradient(125deg, #172554 0%, #1e40af 52%, #0284c7 100%)', th: 'linear-gradient(180deg, #1e3a8a 0%, #0f172a 100%)', nav: 'linear-gradient(90deg, #ffffff 0%, #eff6ff 100%)', hdr: 'linear-gradient(135deg, #dbeafe 0%, #ffffff 100%)' },
+  { id: 'emeraldGold',name:'3. Emerald & Gold',  primary: '#065f46', dark: '#022c22', light: '#d1fae5', accent: '#d97706', accentHover: '#b45309', headerAccent: '#f59e0b', topbar: 'linear-gradient(125deg, #022c22 0%, #065f46 55%, #b45309 100%)', th: 'linear-gradient(180deg, #064e3b 0%, #022c22 100%)', nav: 'linear-gradient(90deg, #ffffff 0%, #ecfdf5 100%)', hdr: 'linear-gradient(135deg, #d1fae5 0%, #fffbeb 100%)' },
+  { id: 'amethyst',  name: '4. Royal Amethyst',  primary: '#6d28d9', dark: '#3b0764', light: '#f3e8ff', accent: '#9333ea', accentHover: '#7e22ce', headerAccent: '#a855f7', topbar: 'linear-gradient(125deg, #3b0764 0%, #6d28d9 52%, #a855f7 100%)', th: 'linear-gradient(180deg, #581c87 0%, #2e1065 100%)', nav: 'linear-gradient(90deg, #ffffff 0%, #faf5ff 100%)', hdr: 'linear-gradient(135deg, #f3e8ff 0%, #ffffff 100%)' },
+  { id: 'crimson',   name: '5. Velvet Crimson',  primary: '#b91c1c', dark: '#7f1d1d', light: '#fee2e2', accent: '#e11d48', accentHover: '#be123c', headerAccent: '#f43f5e', topbar: 'linear-gradient(125deg, #7f1d1d 0%, #b91c1c 50%, #f43f5e 100%)', th: 'linear-gradient(180deg, #991b1b 0%, #450a0a 100%)', nav: 'linear-gradient(90deg, #ffffff 0%, #fef2f2 100%)', hdr: 'linear-gradient(135deg, #fee2e2 0%, #ffffff 100%)' },
+  { id: 'sunset',    name: '6. Sunset Flame',    primary: '#c2410c', dark: '#7c2d12', light: '#ffedd5', accent: '#f97316', accentHover: '#ea580c', headerAccent: '#fb923c', topbar: 'linear-gradient(125deg, #7c2d12 0%, #c2410c 50%, #f59e0b 100%)', th: 'linear-gradient(180deg, #9a3412 0%, #431407 100%)', nav: 'linear-gradient(90deg, #ffffff 0%, #fff7ed 100%)', hdr: 'linear-gradient(135deg, #ffedd5 0%, #ffffff 100%)' },
+  { id: 'cyber',     name: '7. Cyber Indigo',    primary: '#312e81', dark: '#1e1b4b', light: '#e0e7ff', accent: '#06b6d4', accentHover: '#0891b2', headerAccent: '#22d3ee', topbar: 'linear-gradient(125deg, #1e1b4b 0%, #4338ca 52%, #06b6d4 100%)', th: 'linear-gradient(180deg, #312e81 0%, #0f172a 100%)', nav: 'linear-gradient(90deg, #ffffff 0%, #eef2ff 100%)', hdr: 'linear-gradient(135deg, #e0e7ff 0%, #ecfeff 100%)' },
+  { id: 'roseGold',  name: '8. Rose Gold',       primary: '#be185d', dark: '#831843', light: '#fce7f3', accent: '#ec4899', accentHover: '#db2777', headerAccent: '#f472b6', topbar: 'linear-gradient(125deg, #831843 0%, #be185d 52%, #f472b6 100%)', th: 'linear-gradient(180deg, #9d174d 0%, #500724 100%)', nav: 'linear-gradient(90deg, #ffffff 0%, #fdf2f8 100%)', hdr: 'linear-gradient(135deg, #fce7f3 0%, #ffffff 100%)' },
+  { id: 'golden',    name: '9. Imperial Gold',   primary: '#a16207', dark: '#713f12', light: '#fef9c3', accent: '#ca8a04', accentHover: '#a16207', headerAccent: '#eab308', topbar: 'linear-gradient(125deg, #422006 0%, #a16207 52%, #eab308 100%)', th: 'linear-gradient(180deg, #854d0e 0%, #422006 100%)', nav: 'linear-gradient(90deg, #ffffff 0%, #fefce8 100%)', hdr: 'linear-gradient(135deg, #fef9c3 0%, #ffffff 100%)' },
+  { id: 'arctic',    name: '10. Arctic Glacier', primary: '#0e7490', dark: '#164e63', light: '#cffafe', accent: '#06b6d4', accentHover: '#0891b2', headerAccent: '#22d3ee', topbar: 'linear-gradient(125deg, #083344 0%, #0e7490 50%, #06b6d4 100%)', th: 'linear-gradient(180deg, #155e75 0%, #083344 100%)', nav: 'linear-gradient(90deg, #ffffff 0%, #ecfeff 100%)', hdr: 'linear-gradient(135deg, #cffafe 0%, #ffffff 100%)' },
+  { id: 'obsidian',  name: '11. Obsidian Slate', primary: '#334155', dark: '#0f172a', light: '#e2e8f0', accent: '#0ea5e9', accentHover: '#0284c7', headerAccent: '#64748b', topbar: 'linear-gradient(125deg, #020617 0%, #1e293b 55%, #475569 100%)', th: 'linear-gradient(180deg, #1e293b 0%, #020617 100%)', nav: 'linear-gradient(90deg, #ffffff 0%, #f8fafc 100%)', hdr: 'linear-gradient(135deg, #e2e8f0 0%, #ffffff 100%)' },
+  { id: 'forest',    name: '12. Deep Forest',    primary: '#15803d', dark: '#14532d', light: '#dcfce7', accent: '#16a34a', accentHover: '#15803d', headerAccent: '#22c55e', topbar: 'linear-gradient(125deg, #052e16 0%, #15803d 52%, #22c55e 100%)', th: 'linear-gradient(180deg, #166534 0%, #052e16 100%)', nav: 'linear-gradient(90deg, #ffffff 0%, #f0fdf4 100%)', hdr: 'linear-gradient(135deg, #dcfce7 0%, #ffffff 100%)' },
+  { id: 'olive',     name: '13. Olive Grove',    primary: '#4d7c0f', dark: '#365314', light: '#ecfccb', accent: '#65a30d', accentHover: '#4d7c0f', headerAccent: '#84cc16', topbar: 'linear-gradient(125deg, #1a2e05 0%, #4d7c0f 52%, #84cc16 100%)', th: 'linear-gradient(180deg, #3f6212 0%, #1a2e05 100%)', nav: 'linear-gradient(90deg, #ffffff 0%, #f7fee7 100%)', hdr: 'linear-gradient(135deg, #ecfccb 0%, #ffffff 100%)' },
+  { id: 'plum',      name: '14. Royal Plum',     primary: '#86198f', dark: '#4a044e', light: '#fae8ff', accent: '#c026d3', accentHover: '#a21caf', headerAccent: '#d946ef', topbar: 'linear-gradient(125deg, #4a044e 0%, #86198f 52%, #c026d3 100%)', th: 'linear-gradient(180deg, #701a75 0%, #4a044e 100%)', nav: 'linear-gradient(90deg, #ffffff 0%, #fdf4ff 100%)', hdr: 'linear-gradient(135deg, #fae8ff 0%, #ffffff 100%)' },
+  { id: 'oceanic',   name: '15. Oceanic Sky',    primary: '#0369a1', dark: '#0c4a6e', light: '#e0f2fe', accent: '#0ea5e9', accentHover: '#0284c7', headerAccent: '#38bdf8', topbar: 'linear-gradient(125deg, #082f49 0%, #0369a1 50%, #38bdf8 100%)', th: 'linear-gradient(180deg, #075985 0%, #082f49 100%)', nav: 'linear-gradient(90deg, #ffffff 0%, #f0f9ff 100%)', hdr: 'linear-gradient(135deg, #e0f2fe 0%, #ffffff 100%)' },
+  { id: 'mint',      name: '16. Mint Lagoon',    primary: '#0f766e', dark: '#134e4a', light: '#ccfbf1', accent: '#14b8a6', accentHover: '#0d9488', headerAccent: '#2dd4bf', topbar: 'linear-gradient(125deg, #042f2e 0%, #0f766e 50%, #14b8a6 100%)', th: 'linear-gradient(180deg, #115e59 0%, #042f2e 100%)', nav: 'linear-gradient(90deg, #ffffff 0%, #f0fdfa 100%)', hdr: 'linear-gradient(135deg, #ccfbf1 0%, #ffffff 100%)' },
+  { id: 'bronze',    name: '17. Antique Bronze', primary: '#92400e', dark: '#451a03', light: '#fef3c7', accent: '#b45309', accentHover: '#92400e', headerAccent: '#d97706', topbar: 'linear-gradient(125deg, #451a03 0%, #78350f 52%, #b45309 100%)', th: 'linear-gradient(180deg, #78350f 0%, #451a03 100%)', nav: 'linear-gradient(90deg, #ffffff 0%, #fffbeb 100%)', hdr: 'linear-gradient(135deg, #fef3c7 0%, #ffffff 100%)' },
+  { id: 'aurora',    name: '18. Northern Aurora',primary: '#4338ca', dark: '#1e1b4b', light: '#e0e7ff', accent: '#10b981', accentHover: '#059669', headerAccent: '#8b5cf6', topbar: 'linear-gradient(125deg, #1e1b4b 0%, #7c3aed 48%, #10b981 100%)', th: 'linear-gradient(180deg, #312e81 0%, #0f172a 100%)', nav: 'linear-gradient(90deg, #ffffff 0%, #f5f3ff 100%)', hdr: 'linear-gradient(135deg, #e0e7ff 0%, #ecfdf5 100%)' }
+];
+
+const SHEET_META = {
+  dashboard: '📊 ড্যাশবোর্ড ও অ্যানালিটিক্স',
+  dataEntry: '📝 ডাটা এন্ট্রি ও পোস্টিং',
+  dailySheet: '📆 দৈনিক কালেকশন চার্ট',
+  drawReg: '🎯 সাপ্তাহিক ড্র ও উত্তোলন',
+  expenseReg: '🧾 ব্যয় (Expenditure)',
+  members: '👥 সদস্য তালিকা ও ছবি',
+  memberStmt: '📄 সদস্যের স্টেটমেন্ট',
+  openingBalance: '🕰️ পূর্বের জমা ও ড্র এন্ট্রি'
+};
+
+function getDefaultData() {
+  const members = [
+    { id: '0001', sl: 1,  name: 'রুবেল দাস (NC)',       share: 500, phone: '', photo: '' },
+    { id: '0002', sl: 2,  name: 'New Choice 1',          share: 500, phone: '', photo: '' },
+    { id: '0003', sl: 3,  name: 'New Choice 2',          share: 500, phone: '', photo: '' },
+    { id: '0004', sl: 4,  name: 'New Choice 3',          share: 500, phone: '', photo: '' },
+    { id: '0005', sl: 5,  name: 'মিঠুন দাস ১',           share: 500, phone: '', photo: '' },
+    { id: '0006', sl: 6,  name: 'মিঠুন দাস ২',           share: 500, phone: '', photo: '' },
+    { id: '0007', sl: 7,  name: 'শাহেদ আহম্মদ',          share: 500, phone: '', photo: '' },
+    { id: '0008', sl: 8,  name: 'শাহেদ আহম্মদ ২',        share: 500, phone: '', photo: '' },
+    { id: '0009', sl: 9,  name: 'রাজীব বর্মন ১',         share: 500, phone: '', photo: '' },
+    { id: '0010', sl: 10, name: 'রাজীব বর্মন ২',         share: 500, phone: '', photo: '' },
+    { id: '0011', sl: 11, name: 'জুয়েল (Mr Fit)',        share: 500, phone: '', photo: '' },
+    { id: '0012', sl: 12, name: 'জুয়েল (Mr Fit) ২',      share: 500, phone: '', photo: '' },
+    { id: '0013', sl: 13, name: 'ওবায়েদুল্লাহ (খেলাঘর)', share: 500, phone: '', photo: '' },
+    { id: '0014', sl: 14, name: 'সাজিদ মিয়া',            share: 500, phone: '', photo: '' },
+    { id: '0015', sl: 15, name: 'রুবেল দাস (FZ)',        share: 500, phone: '', photo: '' },
+    { id: '0016', sl: 16, name: 'আতিক আহম্মেদ',          share: 500, phone: '', photo: '' },
+    { id: '0017', sl: 17, name: 'আতিক আহম্মেদ ২',        share: 500, phone: '', photo: '' },
+    { id: '0018', sl: 18, name: 'অমর ফারুক রকি',         share: 500, phone: '', photo: '' },
+    { id: '0019', sl: 19, name: 'দোলাল সাহা ১',          share: 500, phone: '', photo: '' },
+    { id: '0020', sl: 20, name: 'ফ্যাশন মেলা',            share: 500, phone: '', photo: '' },
+    { id: '0021', sl: 21, name: 'Dare (1)',              share: 500, phone: '', photo: '' },
+    { id: '0022', sl: 22, name: 'Dare (2) লক্ষ্মী',      share: 500, phone: '', photo: '' }
+  ];
+
+  const initialDate = '2026-12-05';
+  const collections = members.map(m => ({
+    uid: 'col_' + initialDate + '_' + m.id,
+    date: initialDate,
+    memberId: m.id,
+    amount: 500,
+    sign: 'স্বাক্ষরিত',
+    postedBy: 'Master Admin',
+    postedAt: '05/12/2026, 10:00 AM'
+  }));
+
+  return {
+    meta: {
+      mainTitle: 'ঘন্টা সমিতি — জামান টাওয়ার, কুলিয়ারচর বাজার',
+      mainSub: 'দৈনিক কালেকশন ও সাপ্তাহিক ড্র (প্রতি শনিবার) • কিশোরগঞ্জ',
+      noticeText: 'ঘন্টা সমিতি — প্রতিদিন নিয়মিত দৈনিক কালেকশন এবং প্রতি শনিবার সাপ্তাহিক ড্র অনুষ্ঠিত হয়।',
+      autoNotice: true,
+      drawDay: 'শনিবার',
+      masterPwd: '2026',
+      visibleSheets: { dashboard:true, dataEntry:true, dailySheet:true, drawReg:true, expenseReg:true, members:true, memberStmt:true, openingBalance:true },
+      roles: []
+    },
+    members: members,
+    dates: [initialDate],
+    collections: collections,
+    draws: [],
+    expenses: [],
+    logs: [
+      { id: 1, time: '05/12/2026, 10:00 AM', type: 'Daily Collection', date: initialDate, target: 'সকল ২২ জন সদস্য', note: '০৫.১২.২৬ তারিখের কালেকশন (চার্ট অনুযায়ী)', amount: 11000, postedBy: 'Master Admin' }
+    ]
+  };
+}
+
+let DB = loadDB();
+let currentUser = null;
+let isEditMode = false;
+let activeEditRole = null;
+let currentSheet = 'dashboard';
+let dailyChartMode = 'daily';
+let lastLuckyWinnerId = null;
+let photoUploadTargetId = null;
+let idleTimerHandle = null;
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.members)) return parsed;
+    }
+  } catch (e) {}
+  return getDefaultData();
+}
+
+function saveDB(autoPush = true) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+  if (autoPush) {
+    const cfg = getCloudConfig();
+    if (cfg.url1) pushToCloud(false);
+  }
+}
+
+/* ==================== NUMBER FORMATTING (ROUNDING + BN/EN DIGITS) ==================== */
+function isBnNum() { return localStorage.getItem(NUMLANG_KEY) === 'bn'; }
+function toBn(str) {
+  const map = {'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
+  return String(str).replace(/[0-9]/g, d => map[d]);
+}
+function fmt(n) {
+  // Round <0.50 down, >=0.50 up, no fractional paisa
+  const num = Math.round(Number(n) || 0);
+  const s = num.toLocaleString('en-IN');
+  return isBnNum() ? toBn(s) : s;
+}
+function fmtDigits(str) {
+  return isBnNum() ? toBn(str) : String(str);
+}
+function fmtDateBn(iso) {
+  if (!iso) return '';
+  const p = iso.split('-');
+  if (p.length !== 3) return iso;
+  const s = `${p[2]}.${p[1]}.${p[0]}`;
+  return isBnNum() ? toBn(s) : s;
+}
+function getDayNameBn(iso) {
+  if (!iso) return '';
+  const days = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+  const d = new Date(iso + 'T00:00:00');
+  return isNaN(d.getTime()) ? '' : days[d.getDay()];
+}
+function toggleNumLang() {
+  localStorage.setItem(NUMLANG_KEY, isBnNum() ? 'en' : 'bn');
+  document.getElementById('topNumLangBtn').textContent = isBnNum() ? '123' : '১২৩';
+  renderAll();
+  showToast(isBnNum() ? '🔢 বাংলা সংখ্যা চালু হয়েছে' : '🔢 English digits enabled');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('liveSyncToast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function avatarHTML(memberOrObj, size = 26) {
+  const photo = memberOrObj && memberOrObj.photo;
+  const name = (memberOrObj && memberOrObj.name) || 'U';
+  if (photo) return `<img class="avatar-img" style="width:${size}px;height:${size}px;" src="${photo}" alt="">`;
+  return `<span class="avatar-fallback" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.42)}px;">${name.charAt(0)}</span>`;
+}
+
+/* ==================== AUDIT LOG ==================== */
+function pushAudit(action, detail) {
+  try {
+    const arr = JSON.parse(localStorage.getItem(AUDIT_KEY) || '[]');
+    arr.unshift({ time: new Date().toLocaleString('en-GB'), user: (currentUser && currentUser.name) || 'System', action, detail });
+    localStorage.setItem(AUDIT_KEY, JSON.stringify(arr.slice(0, 120)));
+  } catch (e) {}
+}
+function openAuditModal() {
+  if (!requireMaster()) return;
+  const arr = JSON.parse(localStorage.getItem(AUDIT_KEY) || '[]');
+  document.getElementById('auditListWrap').innerHTML = arr.length ? arr.map(a => `
+    <div class="ac-pwd-card" style="font-size:12px;">
+      <div><strong>${a.action}</strong> — ${a.detail}<div style="color:var(--muted);font-size:11px;">👤 ${a.user} • 🕒 ${a.time}</div></div>
+    </div>
+  `).join('') : '<p style="color:var(--muted);">কোনো অডিট রেকর্ড নেই।</p>';
+  openModal('auditModal');
+}
+function clearAuditLog() {
+  if (!confirm('সকল অডিট লগ মুছে ফেলবেন?')) return;
+  localStorage.removeItem(AUDIT_KEY);
+  openAuditModal();
+}
+
+/* ==================== AUTO-LOCK TIMER ==================== */
+function getAutoLockMin() { return Number(localStorage.getItem(AUTOLOCK_KEY) || 0); }
+function cycleAutoLockTimer() {
+  const opts = [0, 5, 10, 15];
+  const cur = getAutoLockMin();
+  const next = opts[(opts.indexOf(cur) + 1) % opts.length];
+  localStorage.setItem(AUTOLOCK_KEY, String(next));
+  updateAutoLockUI();
+  resetIdleTimer();
+  showToast(next ? `⏱️ Auto-Lock: ${next} মিনিট পর অটো লক হবে` : '⏱️ Auto-Lock বন্ধ করা হয়েছে');
+}
+function updateAutoLockUI() {
+  const m = getAutoLockMin();
+  const btn = document.getElementById('autoLockBtn');
+  if (btn) btn.textContent = m ? `⏱️ Auto-Lock: ${m} মিনিট` : '⏱️ Auto-Lock: OFF';
+}
+function resetIdleTimer() {
+  clearTimeout(idleTimerHandle);
+  const m = getAutoLockMin();
+  if (m > 0 && !document.body.classList.contains('app-locked')) {
+    idleTimerHandle = setTimeout(() => { logoutAppLock(); showToast('🔒 নিষ্ক্রিয় থাকায় অ্যাপ অটো লক হয়েছে'); }, m * 60000);
+  }
+}
+['click','keydown','touchstart'].forEach(ev => document.addEventListener(ev, resetIdleTimer, { passive: true }));
+
+/* ==================== THEMES & DAY/NIGHT ==================== */
+function applyTheme(themeId) {
+  const t = APP_THEMES.find(x => x.id === themeId) || APP_THEMES[0];
+  const r = document.documentElement.style;
+  r.setProperty('--primary', t.primary);
+  r.setProperty('--primary-dark', t.dark);
+  r.setProperty('--primary-light', t.light);
+  r.setProperty('--accent', t.accent);
+  r.setProperty('--accent-hover', t.accentHover);
+  r.setProperty('--header-accent', t.headerAccent);
+  r.setProperty('--topbar-grad', t.topbar);
+  r.setProperty('--drawer-grad', t.topbar);
+  r.setProperty('--th-grad', t.th);
+  r.setProperty('--nav-grad', t.nav);
+  r.setProperty('--header-grad', t.hdr);
+  localStorage.setItem(THEME_KEY, t.id);
+  renderThemeGrid();
+}
+function renderThemeGrid() {
+  const grid = document.getElementById('themeGrid');
+  if (!grid) return;
+  const active = localStorage.getItem(THEME_KEY) || 'jade';
+  grid.innerHTML = APP_THEMES.map(t => `
+    <div class="theme-card ${t.id===active?'active':''}" onclick="applyTheme('${t.id}')">
+      <div class="theme-swatch" style="background:${t.topbar}"></div>
+      <div class="theme-name"><span>${t.name}</span>${t.id===active?'<span>✓</span>':''}</div>
+    </div>
+  `).join('');
+}
+function openThemeModal() { renderThemeGrid(); openModal('themeModal'); }
+function initAutoDayNight() {
+  const saved = localStorage.getItem(MODE_KEY);
+  const hr = new Date().getHours();
+  const isNight = saved ? (saved === 'night') : (hr >= 18 || hr < 6);
+  setNightMode(isNight, false);
+}
+function setNightMode(isNight, saveOverride = true) {
+  document.body.classList.toggle('night-mode', isNight);
+  document.getElementById('colorSchemeMeta').setAttribute('content', isNight ? 'dark' : 'light');
+  document.getElementById('topDayNightBtn').textContent = isNight ? '🌙' : '☀️';
+  document.getElementById('dayNightLabel').textContent = isNight ? '☀️ Day Mode চালু করুন' : '🌙 Night Mode চালু করুন';
+  document.getElementById('dayNightBadge').textContent = isNight ? 'Night 🌙' : 'Day ☀️';
+  if (saveOverride) localStorage.setItem(MODE_KEY, isNight ? 'night' : 'day');
+}
+function toggleDayNightMode() { setNightMode(!document.body.classList.contains('night-mode'), true); }
+
+/* ==================== FINGERPRINT (WebAuthn) ==================== */
+function getSavedBio() { try { return JSON.parse(localStorage.getItem(BIO_KEY) || 'null'); } catch (e) { return null; } }
+function updateBioDrawerUI() {
+  const saved = getSavedBio();
+  const btn = document.getElementById('bioDrawerToggleBtn');
+  const tag = document.getElementById('bioStatusTag');
+  if (saved && saved.pin) {
+    btn.classList.add('on');
+    btn.firstElementChild.textContent = '👆 ফিঙ্গারপ্রিন্ট অফ করুন';
+    tag.textContent = 'ON 🟢';
+  } else {
+    btn.classList.remove('on');
+    btn.firstElementChild.textContent = '👆 ফিঙ্গারপ্রিন্ট লগইন চালু করুন';
+    tag.textContent = 'OFF';
+  }
+}
+async function toggleMyFingerprint() {
+  const saved = getSavedBio();
+  if (saved && saved.pin) {
+    localStorage.removeItem(BIO_KEY);
+    updateBioDrawerUI();
+    showToast('👆 ফিঙ্গারপ্রিন্ট লগইন বন্ধ করা হয়েছে');
+    return;
+  }
+  if (!currentUser || !currentUser.pin) return alert('প্রথমে আইডি বা পাসওয়ার্ড দিয়ে লগইন করুন।');
+  if (!window.PublicKeyCredential) {
+    localStorage.setItem(BIO_KEY, JSON.stringify({ pin: currentUser.pin, name: currentUser.name, fallback: true }));
+    updateBioDrawerUI();
+    showToast('✅ কুইক ফিঙ্গারপ্রিন্ট লগইন সক্রিয় হয়েছে');
+    return;
+  }
+  try {
+    const cred = await navigator.credentials.create({
+      publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        rp: { name: 'ঘন্টা সমিতি' },
+        user: { id: new TextEncoder().encode(currentUser.pin), name: currentUser.name, displayName: currentUser.name },
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+        timeout: 60000
+      }
+    });
+    const credId = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+    localStorage.setItem(BIO_KEY, JSON.stringify({ pin: currentUser.pin, name: currentUser.name, credId }));
+    updateBioDrawerUI();
+    showToast('✅ ফিঙ্গারপ্রিন্ট সফলভাবে সেট হয়েছে!');
+  } catch (e) {
+    localStorage.setItem(BIO_KEY, JSON.stringify({ pin: currentUser.pin, name: currentUser.name, fallback: true }));
+    updateBioDrawerUI();
+    showToast('✅ কুইক বায়োমেট্রিক লগইন চালু হয়েছে');
+  }
+}
+async function loginWithFingerprint() {
+  const saved = getSavedBio();
+  const err = document.getElementById('appLoginErr');
+  if (!saved || !saved.pin) {
+    err.textContent = 'ℹ️ ফিঙ্গারপ্রিন্ট এখনো চালু নেই। লগইন করে থ্রি-লাইন মেনু থেকে চালু করুন।';
+    err.style.display = 'block';
+    return;
+  }
+  if (saved.credId && window.PublicKeyCredential) {
+    try {
+      const rawId = Uint8Array.from(atob(saved.credId), c => c.charCodeAt(0));
+      await navigator.credentials.get({
+        publicKey: {
+          challenge: crypto.getRandomValues(new Uint8Array(32)),
+          allowCredentials: [{ id: rawId, type: 'public-key' }],
+          userVerification: 'required',
+          timeout: 60000
+        }
+      });
+    } catch (e) {
+      err.textContent = '❌ ফিঙ্গারপ্রিন্ট যাচাই বাতিল বা ব্যর্থ হয়েছে।';
+      err.style.display = 'block';
+      return;
+    }
+  }
+  document.getElementById('appLoginInput').value = saved.pin;
+  unlockAppWithId();
+}
+
+/* ==================== LOGIN & LOCK ==================== */
+function toggleLoginPwdVis() {
+  const inp = document.getElementById('appLoginInput');
+  const btn = document.getElementById('appLoginEye');
+  if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '🙈'; }
+  else { inp.type = 'password'; btn.textContent = '👁️'; }
+}
+function getMemberPwd(m) {
+  return String((m && m.pwd) ? m.pwd : (m ? m.id : ''));
+}
+
+function isPasswordTaken(newPwd, excludeType, excludeKey) {
+  const np = String(newPwd);
+  if (excludeType !== 'master' && np === String(DB.meta.masterPwd || '2026')) return true;
+  if ((DB.meta.roles || []).some((r, idx) => !(excludeType === 'role' && idx === excludeKey) && String(r.pwd) === np)) return true;
+  if (DB.members.some(m => !(excludeType === 'member' && m.id === excludeKey) && getMemberPwd(m) === np)) return true;
+  return false;
+}
+
+function unlockAppWithId() {
+  const val = document.getElementById('appLoginInput').value.trim();
+  const err = document.getElementById('appLoginErr');
+  err.style.display = 'none';
+  if (!val) {
+    err.textContent = 'অনুগ্রহ করে আপনার আইডি বা পাসওয়ার্ড দিন।';
+    err.style.display = 'block';
+    return;
+  }
+  if (val === String(DB.meta.masterPwd || '2026')) {
+    currentUser = { type: 'master', name: 'Master Admin', meta: 'Full Access', isMaster: true, pin: val, photo: '' };
+    enterApp();
+    return;
+  }
+  const roleIdx = (DB.meta.roles || []).findIndex(r => String(r.pwd) === val);
+  if (roleIdx >= 0) {
+    const role = DB.meta.roles[roleIdx];
+    currentUser = { type: 'role', roleIdx, name: role.name, meta: 'Editor Access', isMaster: false, role, pin: val, photo: '' };
+    enterApp();
+    return;
+  }
+  const padded = val.padStart(4, '0');
+  const mem = DB.members.find(m => {
+    const mp = getMemberPwd(m);
+    if (mp === val) return true;
+    // Allow unpadded login only if member still uses default numeric ID as password
+    if (!m.pwd && (m.id === padded || String(m.sl) === val)) return true;
+    return false;
+  });
+  if (mem) {
+    currentUser = { type: 'member', name: mem.name, meta: 'সদস্য আইডি: ' + mem.id, isMaster: false, memberId: mem.id, pin: getMemberPwd(mem), photo: mem.photo || '' };
+    enterApp();
+    return;
+  }
+  err.textContent = '❌ ভুল আইডি বা পাসওয়ার্ড! সঠিক পাসওয়ার্ড দিয়ে আবার চেষ্টা করুন।';
+  err.style.display = 'block';
+}
+function showLoginSuccessPopup() {
+  const pop = document.getElementById('loginSuccessPopup');
+  const wrap = document.getElementById('lpPhotoWrap');
+  wrap.innerHTML = currentUser.photo
+    ? `<img class="lp-photo" src="${currentUser.photo}" alt="">`
+    : `<div class="lp-photo-fallback">${currentUser.name.charAt(0)}</div>`;
+  document.getElementById('lpName').textContent = currentUser.name;
+  document.getElementById('lpMeta').textContent = currentUser.meta;
+  pop.classList.add('show');
+  setTimeout(() => pop.classList.remove('show'), 1450);
+}
+function enterApp() {
+  document.body.classList.remove('app-locked');
+  document.body.classList.toggle('master-session', !!currentUser.isMaster);
+
+  // Automatically grant edit permissions based on logged-in user role (no separate edit mode or password!)
+  if (currentUser.isMaster) {
+    isEditMode = true;
+    activeEditRole = { isMaster: true, name: 'Master Admin', perms: ['dataEntry','dailySheet','drawReg','expenseReg','members','openingBalance'] };
+  } else if (currentUser.type === 'role' && currentUser.role) {
+    const perms = currentUser.role.perms || [];
+    isEditMode = perms.length > 0;
+    activeEditRole = { isMaster: false, name: currentUser.role.name, perms: perms };
+  } else {
+    isEditMode = false;
+    activeEditRole = null;
+  }
+  applyEditClasses();
+
+  document.getElementById('navUserName').textContent = currentUser.name;
+  document.getElementById('navUserMeta').textContent = currentUser.meta;
+  document.getElementById('drawerUserName').textContent = currentUser.name;
+  document.getElementById('drawerUserMeta').textContent = currentUser.meta;
+  document.getElementById('navUserAvatar').innerHTML = avatarHTML(currentUser, 26);
+  document.getElementById('drawerUserAvatar').innerHTML = avatarHTML(currentUser, 30);
+  document.getElementById('appLoginInput').value = '';
+  updateBioDrawerUI();
+  updateAutoLockUI();
+  resetIdleTimer();
+  pushAudit('Login', `${currentUser.name} (${currentUser.meta})`);
+  renderAll();
+  showLoginSuccessPopup();
+}
+function logoutAppLock() {
+  closeSheetDrawer();
+  isEditMode = false;
+  activeEditRole = null;
+  applyEditClasses();
+  document.body.classList.remove('master-session');
+  document.body.classList.add('app-locked');
+  document.getElementById('appLoginInput').value = '';
+  document.getElementById('appLoginErr').style.display = 'none';
+}
+
+/* ==================== AUTO ACCESS & PASSWORD MANAGEMENT ==================== */
+function applyEditClasses() {
+  document.body.classList.toggle('edit-mode', isEditMode);
+  document.body.classList.toggle('master-edit-mode', !!(isEditMode && activeEditRole && activeEditRole.isMaster));
+  ['dataEntry','dailySheet','drawReg','expenseReg','members','openingBalance'].forEach(p => {
+    const ok = !!(isEditMode && activeEditRole && (activeEditRole.isMaster || (activeEditRole.perms || []).includes(p)));
+    document.body.classList.toggle('perm-' + p, ok);
+  });
+}
+function requireMaster() {
+  if (currentUser && currentUser.isMaster) return true;
+  alert('❌ এই অপশনটি শুধুমাত্র Master Admin-এর জন্য সংরক্ষিত।');
+  return false;
+}
+function openChangePwdModal() {
+  if (!currentUser) return;
+  document.getElementById('changePwdUserNote').textContent = `👤 অ্যাকাউন্ট: ${currentUser.name} (${currentUser.meta})`;
+  document.getElementById('oldUserPwd').value = '';
+  document.getElementById('newUserPwd').value = '';
+  document.getElementById('confirmUserPwd').value = '';
+  document.getElementById('changePwdMsg').classList.remove('show');
+  openModal('changePwdModal');
+}
+function saveMyNewPwd() {
+  if (!currentUser) return;
+  const oldP = document.getElementById('oldUserPwd').value.trim();
+  const newP = document.getElementById('newUserPwd').value.trim();
+  const cnfP = document.getElementById('confirmUserPwd').value.trim();
+  const msg = document.getElementById('changePwdMsg');
+
+  let actualOld = '';
+  if (currentUser.type === 'master') actualOld = String(DB.meta.masterPwd || '2026');
+  else if (currentUser.type === 'role') actualOld = String((DB.meta.roles[currentUser.roleIdx] || {}).pwd || '');
+  else if (currentUser.type === 'member') actualOld = getMemberPwd(getMemberObj(currentUser.memberId));
+
+  if (oldP !== actualOld) {
+    msg.className = 'status-banner err show';
+    msg.textContent = '❌ বর্তমান পাসওয়ার্ড সঠিক নয়।';
+    return;
+  }
+  if (newP.length < 4) {
+    msg.className = 'status-banner err show';
+    msg.textContent = '❌ নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।';
+    return;
+  }
+  if (newP !== cnfP) {
+    msg.className = 'status-banner err show';
+    msg.textContent = '❌ নতুন পাসওয়ার্ড দুটি মিলছে না।';
+    return;
+  }
+  const exKey = currentUser.type === 'role' ? currentUser.roleIdx : (currentUser.type === 'member' ? currentUser.memberId : null);
+  if (isPasswordTaken(newP, currentUser.type, exKey)) {
+    msg.className = 'status-banner err show';
+    msg.textContent = '❌ এই পাসওয়ার্ডটি অন্য কেউ ব্যবহার করছে। ভিন্ন পাসওয়ার্ড দিন।';
+    return;
+  }
+
+  if (currentUser.type === 'master') {
+    DB.meta.masterPwd = newP;
+  } else if (currentUser.type === 'role' && DB.meta.roles[currentUser.roleIdx]) {
+    DB.meta.roles[currentUser.roleIdx].pwd = newP;
+  } else if (currentUser.type === 'member') {
+    const m = getMemberObj(currentUser.memberId);
+    if (m) m.pwd = newP;
+  }
+  currentUser.pin = newP;
+
+  // Keep saved fingerprint synced if enabled for this account
+  const savedBio = getSavedBio();
+  if (savedBio && savedBio.pin === actualOld) {
+    savedBio.pin = newP;
+    localStorage.setItem(BIO_KEY, JSON.stringify(savedBio));
+  }
+
+  saveDB();
+  pushAudit('Password Change', `${currentUser.name} নিজের পাসওয়ার্ড পরিবর্তন করেছেন`);
+  msg.className = 'status-banner ok show';
+  msg.textContent = '✅ আপনার পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!';
+  setTimeout(() => closeModal('changePwdModal'), 1000);
+}
+function openAccessControlModal() {
+  if (!requireMaster()) return;
+  renderAccessControlUI();
+  openModal('accessControlModal');
+}
+function renderAccessControlUI() {
+  const vis = DB.meta.visibleSheets || {};
+  document.getElementById('acSheetToggles').innerHTML = Object.keys(SHEET_META).map(k => `
+    <label class="ac-toggle-item"><span>${SHEET_META[k]}</span>
+    <input type="checkbox" ${vis[k]!==false?'checked':''} onchange="toggleSheetVis('${k}', this.checked)"></label>
+  `).join('');
+
+  document.getElementById('acMasterPwdView').innerHTML = `
+    <div class="ac-pwd-card" style="border-color:var(--primary);background:var(--primary-light);">
+      <div><strong>👑 Master Admin (Full Access)</strong></div>
+      <div><span class="badge badge-paid" style="font-size:12.5px;">পাসওয়ার্ড: ${DB.meta.masterPwd || '2026'}</span></div>
+    </div>
+  `;
+
+  const roles = DB.meta.roles || [];
+  document.getElementById('acRolesList').innerHTML = roles.length ? roles.map((r, i) => `
+    <div class="ac-pwd-card">
+      <div><strong>${r.name}</strong> <span class="badge badge-won" style="margin-left:4px;">পাসওয়ার্ড: ${r.pwd}</span>
+      <div>${(r.perms||[]).map(p => `<span class="ac-perm-chip">${SHEET_META[p]||p}</span>`).join('')}</div></div>
+      <button class="btn btn-danger btn-sm" onclick="deleteAccessRole(${i})">🗑 মুছুন</button>
+    </div>
+  `).join('') : '<p style="font-size:12px;color:var(--muted);">কোনো এডিটর রোল নেই।</p>';
+
+  renderAdminMemberPasswords();
+}
+function renderAdminMemberPasswords() {
+  const q = (document.getElementById('acMemPwdSearch')?.value || '').toLowerCase();
+  const tbody = document.querySelector('#ac-members-pwd-table tbody');
+  if (!tbody) return;
+  const list = DB.members.filter(m => !q || m.name.toLowerCase().includes(q) || m.id.includes(q));
+  tbody.innerHTML = list.map(m => `
+    <tr>
+      <td class="center">${fmt(m.sl)}</td>
+      <td><strong>${m.name}</strong></td>
+      <td class="center">${fmtDigits(m.id)}</td>
+      <td class="center"><span class="badge badge-pending" style="font-size:12px;letter-spacing:0.5px;">${getMemberPwd(m)}</span></td>
+      <td class="center">
+        <button class="btn btn-warning btn-sm" onclick="adminChangeMemberPwd('${m.id}')" title="পাসওয়ার্ড পরিবর্তন/রিসেট">✏️</button>
+      </td>
+    </tr>
+  `).join('');
+}
+function adminChangeMemberPwd(mid) {
+  const m = getMemberObj(mid);
+  if (!m) return;
+  const val = prompt(`${m.name}-এর নতুন পাসওয়ার্ড লিখুন (কমপক্ষে ৪ অক্ষর):`, getMemberPwd(m));
+  if (val === null) return;
+  const np = val.trim();
+  if (np.length < 4) return alert('কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন।');
+  if (isPasswordTaken(np, 'member', m.id)) return alert('এই পাসওয়ার্ডটি অন্য কেউ ব্যবহার করছে। ভিন্ন পাসওয়ার্ড দিন।');
+  m.pwd = np;
+  saveDB();
+  pushAudit('Admin Reset Pwd', `${m.name} (${m.id})`);
+  renderAdminMemberPasswords();
+  showToast(`✅ ${m.name}-এর পাসওয়ার্ড আপডেট হয়েছে`);
+}
+function toggleSheetVis(key, val) {
+  if (!DB.meta.visibleSheets) DB.meta.visibleSheets = {};
+  DB.meta.visibleSheets[key] = val;
+  saveDB();
+  applySheetVisibility();
+}
+function applySheetVisibility() {
+  const vis = DB.meta.visibleSheets || {};
+  document.querySelectorAll('#tabsBar .tab-btn').forEach(btn => {
+    const k = btn.getAttribute('data-sheet');
+    btn.style.display = (vis[k] === false) ? 'none' : '';
+  });
+}
+function addAccessRole() {
+  const name = document.getElementById('acRoleName').value.trim();
+  const pwd = document.getElementById('acRolePwd').value.trim();
+  const perms = Array.from(document.querySelectorAll('#acRolePerms input:checked')).map(c => c.value);
+  if (!name || pwd.length < 4) return alert('নাম এবং কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন।');
+  if (isPasswordTaken(pwd, 'newrole', -1)) return alert('এই পাসওয়ার্ডটি ইতিমধ্যে ব্যবহৃত হচ্ছে। ভিন্ন পাসওয়ার্ড দিন।');
+  if (!DB.meta.roles) DB.meta.roles = [];
+  DB.meta.roles.push({ name, pwd, perms });
+  saveDB();
+  document.getElementById('acRoleName').value = '';
+  document.getElementById('acRolePwd').value = '';
+  renderAccessControlUI();
+  showToast('✅ রোল পাসওয়ার্ড যোগ হয়েছে');
+}
+function deleteAccessRole(idx) { DB.meta.roles.splice(idx, 1); saveDB(); renderAccessControlUI(); }
+
+/* ==================== MEMBER PHOTOS (MASTER) ==================== */
+function openPhotoModal() {
+  if (!requireMaster()) return;
+  renderPhotoModalList();
+  openModal('photoModal');
+}
+function renderPhotoModalList() {
+  document.getElementById('photoListWrap').innerHTML = DB.members.map(m => `
+    <div class="sp-item">
+      <div style="display:flex;align-items:center;gap:10px;">
+        ${avatarHTML(m, 40)}
+        <div><div style="font-weight:800;font-size:13px;">${m.sl}. ${m.name}</div><div style="font-size:11px;color:var(--muted);">ID: ${m.id}</div></div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-primary btn-sm" onclick="triggerPhotoUpload('${m.id}')">📷 আপলোড</button>
+        ${m.photo ? `<button class="btn btn-danger btn-sm" onclick="removeMemberPhoto('${m.id}')">🗑</button>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+function triggerPhotoUpload(mid) {
+  photoUploadTargetId = mid;
+  document.getElementById('hiddenPhotoFile').click();
+}
+function handlePhotoFileSelect(ev) {
+  const file = ev.target.files[0];
+  if (!file || !photoUploadTargetId) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const c = document.createElement('canvas');
+      const sz = 120;
+      c.width = sz; c.height = sz;
+      const ctx = c.getContext('2d');
+      const minSide = Math.min(img.width, img.height);
+      const sx = (img.width - minSide) / 2, sy = (img.height - minSide) / 2;
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, sz, sz);
+      const dataUrl = c.toDataURL('image/jpeg', 0.72);
+      const m = DB.members.find(x => x.id === photoUploadTargetId);
+      if (m) { m.photo = dataUrl; saveDB(); renderPhotoModalList(); renderAll(); showToast('🖼️ ছবি সেভ হয়েছে'); }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+  ev.target.value = '';
+}
+function removeMemberPhoto(mid) {
+  const m = DB.members.find(x => x.id === mid);
+  if (m) { m.photo = ''; saveDB(); renderPhotoModalList(); renderAll(); }
+}
+
+/* ==================== WEEKLY DRAW DAY SETTING (MASTER) ==================== */
+const ALL_BN_DAYS = ['শনিবার', 'রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার'];
+
+function getDrawDay() {
+  return (DB.meta && DB.meta.drawDay) ? DB.meta.drawDay : 'শনিবার';
+}
+
+function replaceDayInText(text, newDay) {
+  if (!text) return text;
+  let updated = text;
+  ALL_BN_DAYS.forEach(d => {
+    if (d !== newDay) {
+      updated = updated.split(d).join(newDay);
+    }
+  });
+  return updated;
+}
+
+function renderDrawDayEverywhere() {
+  const day = getDrawDay();
+  document.querySelectorAll('.dyn-draw-day').forEach(el => {
+    el.textContent = day;
+  });
+}
+
+function openDrawDayModal() {
+  if (!requireMaster()) return;
+  document.getElementById('cfgDrawDaySelect').value = getDrawDay();
+  const msg = document.getElementById('drawDayStatusMsg');
+  if (msg) msg.classList.remove('show');
+  openModal('drawDayModal');
+}
+
+function saveDrawDaySetting() {
+  if (!requireMaster()) return;
+  const newDay = document.getElementById('cfgDrawDaySelect').value;
+  const oldDay = getDrawDay();
+  DB.meta.drawDay = newDay;
+
+  // Automatically update mainSub and noticeText if they mention the old weekday
+  if (DB.meta.mainSub) {
+    DB.meta.mainSub = replaceDayInText(DB.meta.mainSub, newDay);
+  }
+  if (DB.meta.noticeText) {
+    DB.meta.noticeText = replaceDayInText(DB.meta.noticeText, newDay);
+  }
+
+  pushAudit('Draw Day Changed', `${oldDay} → ${newDay}`);
+  saveDB(true);
+  renderAll();
+  const msg = document.getElementById('drawDayStatusMsg');
+  if (msg) {
+    msg.className = 'status-banner ok show';
+    msg.textContent = `✅ সাপ্তাহিক ড্র-এর দিন "${newDay}" সেট করা হয়েছে!`;
+  }
+  setTimeout(() => closeModal('drawDayModal'), 900);
+  showToast(`🎯 সাপ্তাহিক ড্র-এর দিন: প্রতি ${newDay}`);
+}
+
+/* ==================== NOTICE & TITLE SETTINGS ==================== */
+function openNoticeModal() {
+  if (!requireMaster()) return;
+  document.getElementById('cfgMainTitle').value = DB.meta.mainTitle || '';
+  document.getElementById('cfgMainSub').value = DB.meta.mainSub || '';
+  document.getElementById('cfgNoticeText').value = DB.meta.noticeText || '';
+  document.getElementById('cfgAutoNotice').checked = DB.meta.autoNotice !== false;
+  openModal('noticeModal');
+}
+function saveNoticeSettings() {
+  DB.meta.mainTitle = document.getElementById('cfgMainTitle').value.trim() || 'ঘন্টা সমিতি';
+  DB.meta.mainSub = document.getElementById('cfgMainSub').value.trim();
+  DB.meta.noticeText = document.getElementById('cfgNoticeText').value.trim();
+  DB.meta.autoNotice = document.getElementById('cfgAutoNotice').checked;
+  saveDB();
+  renderAll();
+  closeModal('noticeModal');
+  showToast('✅ সমিতির তথ্য ও নোটিশ আপডেট হয়েছে');
+}
+
+/* ==================== COMMAND PALETTE (Ctrl+K) ==================== */
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    if (!document.body.classList.contains('app-locked')) openCmdPalette();
+  }
+});
+function openCmdPalette() {
+  document.getElementById('cmdSearchInput').value = '';
+  renderCmdResults();
+  openModal('cmdModal');
+  setTimeout(() => document.getElementById('cmdSearchInput').focus(), 80);
+}
+function renderCmdResults() {
+  const q = (document.getElementById('cmdSearchInput').value || '').toLowerCase();
+  const sheetHits = Object.keys(SHEET_META).filter(k => SHEET_META[k].toLowerCase().includes(q) || k.toLowerCase().includes(q));
+  const memHits = DB.members.filter(m => m.name.toLowerCase().includes(q) || m.id.includes(q)).slice(0, 10);
+  let html = '';
+  sheetHits.forEach(k => {
+    html += `<div class="cmd-item" onclick="closeModal('cmdModal'); switchTab('${k}', document.querySelector('[data-sheet=${k}]'))"><span>${SHEET_META[k]}</span><span class="badge badge-pending">শিট</span></div>`;
+  });
+  memHits.forEach(m => {
+    html += `<div class="cmd-item" onclick="jumpToMemberStmt('${m.id}')"><span style="display:flex;align-items:center;gap:7px;">${avatarHTML(m,24)} <strong>${m.sl}. ${m.name}</strong> (${m.id})</span><span class="badge badge-paid">স্টেটমেন্ট</span></div>`;
+  });
+  document.getElementById('cmdResults').innerHTML = html || '<p style="color:var(--muted);text-align:center;">কিছু পাওয়া যায়নি</p>';
+}
+function jumpToMemberStmt(mid) {
+  closeModal('cmdModal');
+  switchTab('memberStmt', document.querySelector('[data-sheet=memberStmt]'));
+  document.getElementById('stmt-member-select').value = mid;
+  renderMemberStmt();
+}
+
+/* ==================== DIGITAL MONEY RECEIPT ==================== */
+function openDigitalReceipt(info) {
+  const html = `
+    <div class="receipt-hdr">
+      <div style="font-size:17px;font-weight:900;color:var(--primary-dark);">🔔 ঘন্টা সমিতি</div>
+      <div style="font-size:11.5px;color:#475569;">জামান টাওয়ার, কুলিয়ারচর বাজার, কিশোরগঞ্জ</div>
+      <div style="display:inline-block;margin-top:6px;padding:2px 10px;border-radius:99px;background:var(--primary-light);color:var(--primary-dark);font-size:11.5px;font-weight:800;">ডিজিটাল মানি রিসিট / ভাউচার</div>
+    </div>
+    <div class="receipt-row"><span>রিসিট নং:</span><strong>#${fmtDigits(info.ref || Date.now().toString().slice(-6))}</strong></div>
+    <div class="receipt-row"><span>তারিখ:</span><strong>${fmtDateBn(info.date)} (${getDayNameBn(info.date)})</strong></div>
+    <div class="receipt-row"><span>লেনদেনের ধরন:</span><strong>${info.type}</strong></div>
+    <div class="receipt-row"><span>সদস্য / খাত:</span><strong>${info.name}</strong></div>
+    <div class="receipt-row"><span>বিবরণ / স্বাক্ষর:</span><strong>${info.note || 'স্বাক্ষরিত'}</strong></div>
+    <div class="receipt-row"><span>গ্রহণকারী:</span><strong>${info.postedBy || 'Master Admin'}</strong></div>
+    <div class="receipt-total"><span>মোট টাকা:</span><span>৳ ${fmt(info.amount)}/-</span></div>
+    <div style="margin-top:16px;text-align:center;font-size:11px;color:#64748b;">সফটওয়্যার জেনারেটেড ডিজিটাল রিসিট • ঘন্টা সমিতি</div>
+  `;
+  document.getElementById('receiptContent').innerHTML = html;
+  openModal('receiptModal');
+}
+function printReceipt() {
+  const content = document.getElementById('receiptContent').outerHTML;
+  const w = window.open('', '_blank', 'width=460,height=600');
+  w.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>ডিজিটাল রিসিট</title><style>body{font-family:'Segoe UI',sans-serif;padding:20px}.receipt-paper{border:2px solid #0d5c63;border-radius:12px;padding:18px}.receipt-hdr{text-align:center;border-bottom:2px dashed #cbd5e1;padding-bottom:10px;margin-bottom:12px}.receipt-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e2e8f0;font-size:13px}.receipt-total{display:flex;justify-content:space-between;padding:10px 12px;margin-top:10px;background:#e4f4f5;border-radius:8px;font-size:15px;font-weight:800}</style></head><body>${content}<script>window.onload=function(){window.print();}<\/script></body></html>`);
+  w.document.close();
+}
+
+/* ==================== NAVIGATION ==================== */
+function toggleSheetDrawer() {
+  document.getElementById('sheetDrawer').classList.toggle('open');
+  document.getElementById('sheetDrawerBackdrop').classList.toggle('open');
+}
+function closeSheetDrawer() {
+  document.getElementById('sheetDrawer').classList.remove('open');
+  document.getElementById('sheetDrawerBackdrop').classList.remove('open');
+}
+function toggleAppConfig() {
+  document.getElementById('appConfigPanel').classList.toggle('open');
+  document.getElementById('appConfigToggleBtn').classList.toggle('open');
+}
+function switchTab(id, btn) {
+  currentSheet = id;
+  document.querySelectorAll('.sheet').forEach(s => s.classList.remove('active'));
+  document.getElementById('sheet-' + id).classList.add('active');
+  document.querySelectorAll('#tabsBar .tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.getElementById('activeSheetLabel').textContent = SHEET_META[id] || id;
+  closeSheetDrawer();
+  renderAll();
+}
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+/* ==================== CORE CALCULATIONS & RENDER ==================== */
+function getPrevStats() {
+  let prevDep = 0, prevDrawAmt = 0, prevDrawCnt = 0;
+  DB.members.forEach(m => {
+    prevDep += Math.round(Number(m.prevDeposit) || 0);
+    prevDrawAmt += Math.round(Number(m.prevDrawAmount) || 0);
+    prevDrawCnt += Math.round(Number(m.prevDrawCount) || 0);
+  });
+  return { prevDep, prevDrawAmt, prevDrawCnt };
+}
+function getTotals() {
+  const prev = getPrevStats();
+  const dailyCollection = DB.collections.reduce((s, c) => s + Math.round(Number(c.amount) || 0), 0);
+  const newDraw = DB.draws.reduce((s, d) => s + Math.round(Number(d.amount) || 0), 0);
+  const totalCollection = prev.prevDep + dailyCollection;
+  const totalDraw = prev.prevDrawAmt + newDraw;
+  const totalExpense = DB.expenses.reduce((s, e) => s + Math.round(Number(e.amount) || 0), 0);
+  const netBalance = totalCollection - totalDraw - totalExpense;
+  return { totalCollection, totalDraw, totalExpense, netBalance, prevDep: prev.prevDep, prevDrawAmt: prev.prevDrawAmt, prevDrawCnt: prev.prevDrawCnt };
+}
+function getAllDatesSorted() {
+  const set = new Set(DB.dates || []);
+  DB.collections.forEach(c => { if (c.date) set.add(c.date); });
+  DB.draws.forEach(d => { if (d.date) set.add(d.date); });
+  DB.expenses.forEach(e => { if (e.date) set.add(e.date); });
+  return Array.from(set).sort();
+}
+function getMemberObj(id) { return DB.members.find(x => x.id === id); }
+function getMemberName(id) { const m = getMemberObj(id); return m ? `${m.sl}. ${m.name}` : id; }
+
+function kpiRingHTML(pct) {
+  const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+  const circ = 56.55;
+  const offset = circ - (circ * clamped / 100);
+  return `<div class="kpi-pct-badge">
+    <svg class="kpi-pct-ring" viewBox="0 0 24 24"><circle class="kpi-pct-ring-bg" cx="12" cy="12" r="9"/><circle class="kpi-pct-ring-fg" cx="12" cy="12" r="9" stroke-dasharray="${circ}" stroke-dashoffset="${offset.toFixed(2)}"/></svg>
+    <span>${fmtDigits(clamped)}%</span>
+  </div>`;
+}
+
+function renderAll() {
+  renderDrawDayEverywhere();
+  document.getElementById('txt-mainTitle').textContent = DB.meta.mainTitle;
+  document.getElementById('txt-mainSub').textContent = DB.meta.mainSub;
+  document.getElementById('printMainTitle').textContent = DB.meta.mainTitle;
+  document.getElementById('printSubTitle').textContent = DB.meta.mainSub;
+  applySheetVisibility();
+  renderNoticeBoard();
+  renderDashboard();
+  renderDataEntry();
+  renderDailySheet();
+  renderDrawReg();
+  renderExpenseReg();
+  renderMembersDir();
+  renderMemberStmt();
+  renderOpeningBalance();
+  updateCloudPillUI();
+}
+
+function renderNoticeBoard() {
+  const track = document.getElementById('noticeBoardTrack');
+  const t = getTotals();
+  if (DB.meta.autoNotice === false) {
+    track.innerHTML = `<span>${DB.meta.noticeText || 'ঘন্টা সমিতি'}</span>`;
+    return;
+  }
+  const dates = getAllDatesSorted();
+  const latestDate = dates[dates.length - 1] || new Date().toISOString().slice(0,10);
+  const paidSet = new Set(DB.collections.filter(c => c.date === latestDate && Number(c.amount) > 0).map(c => c.memberId));
+  const dueMembers = DB.members.filter(m => !paidSet.has(m.id));
+  const dueHtml = dueMembers.length
+    ? `<span>★ ⏳ ${fmtDateBn(latestDate)} বকেয়া (${fmtDigits(dueMembers.length)} জন):</span>` + dueMembers.map(m =>
+        `<span class="nb-due-chip">${m.photo?`<img class="nb-due-avatar" src="${m.photo}">`:''}<span>${m.name}</span><span class="nb-due-amt">৳${fmt(m.share||500)}</span></span>`
+      ).join('')
+    : `<span>★ ✅ ${fmtDateBn(latestDate)} তারিখে সকল ${fmtDigits(DB.members.length)} জন সদস্যের দৈনিক জমা সম্পন্ন!</span>`;
+
+  track.innerHTML = `<span>📊 লাইভ আপডেট — 💰 মোট দৈনিক জমা: ৳${fmt(t.totalCollection)} • 🎯 সাপ্তাহিক ড্র: ৳${fmt(t.totalDraw)} • 🧾 মোট ব্যয়: ৳${fmt(t.totalExpense)} • 🏦 স্থিতি: ৳${fmt(t.netBalance)}</span> ${dueHtml} ${DB.meta.noticeText ? `<span>★ 📣 ${DB.meta.noticeText}</span>` : ''}`;
+}
+
+function renderDashboard() {
+  const t = getTotals();
+  const base = Math.max(1, t.totalCollection);
+  const drawPct = (t.totalDraw / base) * 100;
+  const expPct = (t.totalExpense / base) * 100;
+  const balPct = Math.max(0, (t.netBalance / base) * 100);
+
+  const kpiHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">মোট সদস্য / শেয়ার</div>
+      <div class="kpi-bottom-row"><div class="kpi-value">${fmt(DB.members.length)} জন</div></div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">মোট দৈনিক কালেকশন</div>
+      <div class="kpi-bottom-row"><div class="kpi-value">৳ ${fmt(t.totalCollection)}</div>${kpiRingHTML(100)}</div>
+      <div class="kpi-pct-bar"><div class="kpi-pct-fill" style="width:100%"></div></div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-label">মোট সাপ্তাহিক ড্র উত্তোলন</div>
+      <div class="kpi-bottom-row"><div class="kpi-value">৳ ${fmt(t.totalDraw)}</div>${kpiRingHTML(drawPct)}</div>
+      <div class="kpi-pct-bar"><div class="kpi-pct-fill" style="width:${Math.min(100,drawPct)}%"></div></div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">মোট ব্যয় (Expenditure)</div>
+      <div class="kpi-bottom-row"><div class="kpi-value">৳ ${fmt(t.totalExpense)}</div>${kpiRingHTML(expPct)}</div>
+      <div class="kpi-pct-bar"><div class="kpi-pct-fill" style="width:${Math.min(100,expPct)}%"></div></div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">বর্তমান ফান্ড স্থিতি</div>
+      <div class="kpi-bottom-row"><div class="kpi-value">৳ ${fmt(t.netBalance)}</div>${kpiRingHTML(balPct)}</div>
+      <div class="kpi-pct-bar"><div class="kpi-pct-fill" style="width:${Math.min(100,balPct)}%"></div></div>
+    </div>
+  `;
+  document.getElementById('dash-kpis').innerHTML = kpiHTML;
+  document.getElementById('de-kpis').innerHTML = kpiHTML;
+
+  // Latest Day Collection Banner
+  const dates = getAllDatesSorted();
+  const latestDate = dates[dates.length - 1] || new Date().toISOString().slice(0,10);
+  const dayCols = DB.collections.filter(c => c.date === latestDate && Number(c.amount) > 0);
+  const paidIds = new Set(dayCols.map(c => c.memberId));
+  const totalMembers = DB.members.length;
+  const dueCount = Math.max(0, totalMembers - paidIds.size);
+  const daySum = dayCols.reduce((s, c) => s + Math.round(Number(c.amount)||0), 0);
+  const pct = totalMembers ? Math.round((paidIds.size / totalMembers) * 100) : 0;
+
+  document.getElementById('latestDayBanner').innerHTML = `
+    <div class="pro-coll-info">
+      <div class="pro-coll-title">
+        <span>📅 সর্বশেষ দৈনিক কালেকশন (${fmtDateBn(latestDate)} — ${getDayNameBn(latestDate)})</span>
+        <span class="badge ${pct===100?'badge-paid':'badge-pending'}">${fmtDigits(pct)}% সম্পন্ন</span>
+      </div>
+      <div class="pro-coll-sub">
+        ✅ পরিশোধিত: <strong>${fmt(paidIds.size)} জন</strong> (মোট ৳ ${fmt(daySum)}) &nbsp;•&nbsp;
+        ⏳ বাকি আছে: <strong style="color:var(--danger);">${fmt(dueCount)} জন</strong> (মোট ${fmt(totalMembers)} জন)
+      </div>
+      <div class="pro-coll-bar-wrap"><div class="pro-coll-bar-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="no-print">
+      <button class="btn btn-success btn-sm" onclick="openUnpaidModal('${latestDate}')">📋 বকেয়া ও আদায় তালিকা</button>
+    </div>
+  `;
+
+  // Daily Overview Table
+  const prev = getPrevStats();
+  let cumBal = prev.prevDep - prev.prevDrawAmt;
+  const dayRowsData = dates.map(d => {
+    const cols = DB.collections.filter(c => c.date === d && Number(c.amount) > 0);
+    const colSum = cols.reduce((s, c) => s + Math.round(Number(c.amount)||0), 0);
+    const drs = DB.draws.filter(x => x.date === d);
+    const drSum = drs.reduce((s, x) => s + Math.round(Number(x.amount)||0), 0);
+    const drNames = drs.map(x => getMemberName(x.memberId)).join(', ') || '—';
+    const exps = DB.expenses.filter(e => e.date === d);
+    const expSum = exps.reduce((s, e) => s + Math.round(Number(e.amount)||0), 0);
+    const net = colSum - drSum - expSum;
+    cumBal += net;
+    return { d, count: cols.length, colSum, drNames, drSum, expSum, net, cumBal };
+  });
+
+  const openingRowHtml = (prev.prevDep > 0 || prev.prevDrawAmt > 0) ? `<tr style="background:var(--primary-light);font-weight:700;">
+    <td><strong>🕰️ পূর্বের প্রারম্ভিক হিসাব</strong></td>
+    <td class="center">Opening</td>
+    <td class="num">৳ ${fmt(prev.prevDep)}</td>
+    <td>পূর্বে ${fmt(prev.prevDrawCnt)} বার ড্র</td>
+    <td class="num">৳ ${fmt(prev.prevDrawAmt)}</td>
+    <td class="num">৳ ${fmt(0)}</td>
+    <td class="num" style="color:${(prev.prevDep-prev.prevDrawAmt)>=0?'var(--accent)':'var(--danger)'}">৳ ${fmt(prev.prevDep - prev.prevDrawAmt)}</td>
+    <td class="num"><strong>৳ ${fmt(prev.prevDep - prev.prevDrawAmt)}</strong></td>
+  </tr>` : '';
+  document.querySelector('#dash-daily-table tbody').innerHTML = openingRowHtml + dayRowsData.map(r => `<tr>
+    <td><strong>${fmtDateBn(r.d)}</strong> <span style="font-size:11px;color:var(--muted);">(${getDayNameBn(r.d)})</span></td>
+    <td class="center">${fmt(r.count)} / ${fmt(totalMembers)} জন</td>
+    <td class="num">৳ ${fmt(r.colSum)}</td>
+    <td>${r.drNames}</td>
+    <td class="num">৳ ${fmt(r.drSum)}</td>
+    <td class="num">৳ ${fmt(r.expSum)}</td>
+    <td class="num" style="font-weight:700;color:${r.net>=0?'var(--accent)':'var(--danger)'}">৳ ${fmt(r.net)}</td>
+    <td class="num"><strong>৳ ${fmt(r.cumBal)}</strong></td>
+  </tr>`).join('') || '<tr><td colspan="8" class="center">কোনো ডাটা নেই</td></tr>';
+
+  document.querySelector('#dash-daily-table tfoot').innerHTML = `<tr>
+    <td colspan="2">সর্বমোট (Grand Total)</td>
+    <td class="num">৳ ${fmt(t.totalCollection)}</td>
+    <td>মোট ${fmt(DB.draws.length + prev.prevDrawCnt)} টি ড্র</td>
+    <td class="num">৳ ${fmt(t.totalDraw)}</td>
+    <td class="num">৳ ${fmt(t.totalExpense)}</td>
+    <td class="num">৳ ${fmt(t.netBalance)}</td>
+    <td class="num">৳ ${fmt(t.netBalance)}</td>
+  </tr>`;
+
+  // SVG Bar Chart (last 7 active dates)
+  const chartSlice = dayRowsData.slice(-7);
+  const maxVal = Math.max(1000, ...chartSlice.map(r => Math.max(r.colSum, r.drSum + r.expSum)));
+  const svgW = Math.max(320, chartSlice.length * 68);
+  const svgH = 165;
+  const bars = chartSlice.map((r, i) => {
+    const x = 18 + i * 64;
+    const h1 = Math.round((r.colSum / maxVal) * 115);
+    const h2 = Math.round(((r.drSum + r.expSum) / maxVal) * 115);
+    return `
+      <rect x="${x}" y="${130-h1}" width="20" height="${h1}" rx="4" fill="#10b981"><title>${fmtDateBn(r.d)} কালেকশন: ৳${fmt(r.colSum)}</title></rect>
+      <rect x="${x+23}" y="${130-h2}" width="20" height="${h2}" rx="4" fill="#f59e0b"><title>${fmtDateBn(r.d)} উত্তোলন+ব্যয়: ৳${fmt(r.drSum+r.expSum)}</title></rect>
+      <text x="${x+21}" y="148" text-anchor="middle" font-size="10" fill="currentColor">${fmtDateBn(r.d).slice(0,5)}</text>
+    `;
+  }).join('');
+  document.getElementById('dash-svg-chart').innerHTML = `
+    <svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" style="display:block;margin:0 auto;">
+      <line x1="10" y1="130" x2="${svgW-10}" y2="130" stroke="var(--border)" stroke-width="1.5"/>
+      ${bars}
+    </svg>
+    <div style="display:flex;justify-content:center;gap:16px;font-size:11.5px;font-weight:700;margin-top:4px;">
+      <span style="color:#10b981;">■ দৈনিক কালেকশন</span>
+      <span style="color:#f59e0b;">■ সাপ্তাহিক ড্র ও ব্যয়</span>
+    </div>
+  `;
+
+  // Top Contributors Mix Panel
+  const topMem = DB.members.map(m => {
+    const sum = (Math.round(Number(m.prevDeposit)||0)) + DB.collections.filter(c => c.memberId === m.id).reduce((s, c) => s + Math.round(Number(c.amount)||0), 0);
+    return { m, sum };
+  }).sort((a, b) => b.sum - a.sum).slice(0, 5);
+  const topMax = Math.max(1, topMem[0] ? topMem[0].sum : 1);
+  document.getElementById('dash-mix-panel').innerHTML = topMem.map(item => `
+    <div class="mix-row">
+      <div class="mix-head">
+        <span style="display:flex;align-items:center;gap:6px;">${avatarHTML(item.m, 20)} ${item.m.sl}. ${item.m.name}</span>
+        <span>৳ ${fmt(item.sum)}</span>
+      </div>
+      <div class="mix-bar"><div class="mix-fill" style="width:${Math.round((item.sum/topMax)*100)}%"></div></div>
+    </div>
+  `).join('');
+
+  // Recent Draws
+  document.querySelector('#dash-draws-table tbody').innerHTML = DB.draws.slice().reverse().slice(0, 8).map(d => {
+    const m = getMemberObj(d.memberId);
+    return `<tr><td>${fmtDateBn(d.date)}</td><td>${avatarHTML(m,22)} <strong>${getMemberName(d.memberId)}</strong></td><td class="num">৳ ${fmt(d.amount)}</td></tr>`;
+  }).join('') || '<tr><td colspan="3" class="center" style="color:var(--muted);">এখনো কোনো সাপ্তাহিক ড্র এন্ট্রি নেই</td></tr>';
+
+  // Expense Breakdown
+  const cats = ['আপ্যায়ন ও নাশতা', 'খাতা-কলম ও স্টেশনারি', 'ড্র পরিচালনা খরচ', 'যাতায়াত ও অন্যান্য'];
+  document.querySelector('#dash-exp-breakdown tbody').innerHTML = cats.map(cat => {
+    const sum = DB.expenses.filter(e => e.category === cat).reduce((s, e) => s + Math.round(Number(e.amount)||0), 0);
+    return `<tr><td>${cat}</td><td class="num">৳ ${fmt(sum)}</td></tr>`;
+  }).join('');
+  document.querySelector('#dash-exp-breakdown tfoot').innerHTML = `<tr><td>মোট ব্যয় (Total Expense)</td><td class="num">৳ ${fmt(t.totalExpense)}</td></tr>`;
+}
+
+function openUnpaidModal(targetDate) {
+  const paidSet = new Set(DB.collections.filter(c => c.date === targetDate && Number(c.amount) > 0).map(c => c.memberId));
+  const unpaid = DB.members.filter(m => !paidSet.has(m.id));
+  const paid = DB.members.filter(m => paidSet.has(m.id));
+  document.getElementById('unpaidModalTitle').textContent = `📋 ${fmtDateBn(targetDate)} — বকেয়া (${fmt(unpaid.length)}) ও আদায় (${fmt(paid.length)})`;
+  document.getElementById('unpaidModalBody').innerHTML = `
+    <div style="margin-bottom:10px;">
+      <strong style="color:var(--danger);">⏳ বাকি আছে (${fmt(unpaid.length)} জন):</strong>
+      ${unpaid.length ? unpaid.map(m => `<div style="padding:6px 8px;border-bottom:1px solid var(--border-light);display:flex;justify-content:space-between;align-items:center;"><span style="display:flex;align-items:center;gap:6px;">${avatarHTML(m,24)} ${m.sl}. ${m.name}</span><span class="badge badge-due">বাকি ৳${fmt(m.share||500)}</span></div>`).join('') : '<div style="color:var(--accent);padding:6px 0;font-weight:700;">🎉 এই তারিখে সবার টাকা পরিশোধ হয়েছে!</div>'}
+    </div>
+    <div>
+      <strong style="color:var(--accent);">✅ পরিশোধিত (${fmt(paid.length)} জন):</strong>
+      ${paid.map(m => `<div style="padding:5px 8px;border-bottom:1px solid var(--border-light);display:flex;justify-content:space-between;align-items:center;"><span style="display:flex;align-items:center;gap:6px;">${avatarHTML(m,22)} ${m.sl}. ${m.name}</span><span class="badge badge-paid">পরিশোধিত</span></div>`).join('')}
+    </div>
+  `;
+  openModal('unpaidModal');
+}
+
+/* ==================== DATA ENTRY ==================== */
+function renderDataEntry() {
+  const sel = document.getElementById('de-member');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">-- সদস্য নির্বাচন করুন --</option>' + DB.members.map(m => `<option value="${m.id}">${m.sl}. ${m.name} (${m.id})</option>`).join('');
+  if (prev) sel.value = prev;
+  if (!document.getElementById('de-date').value) {
+    const dates = getAllDatesSorted();
+    document.getElementById('de-date').value = dates[dates.length - 1] || new Date().toISOString().slice(0,10);
+  }
+
+  const q = (document.getElementById('de-log-search').value || '').toLowerCase();
+  const ft = document.getElementById('de-log-type').value;
+  const filtered = DB.logs.slice().reverse().filter(l => (!ft || l.type === ft) && (!q || (l.target||'').toLowerCase().includes(q) || (l.note||'').toLowerCase().includes(q)));
+
+  document.querySelector('#de-log-table tbody').innerHTML = filtered.map((l, idx) => `
+    <tr>
+      <td class="center">${fmt(filtered.length - idx)}</td>
+      <td style="font-size:11.5px;">${l.time || ''}</td>
+      <td><span class="badge ${l.type==='Daily Collection'?'badge-paid':(l.type==='Weekly Draw'?'badge-won':'badge-due')}">${l.type}</span></td>
+      <td>${fmtDateBn(l.date)}</td>
+      <td><strong>${l.target}</strong></td>
+      <td>${l.note || '—'}</td>
+      <td class="num"><strong>৳ ${fmt(l.amount)}</strong></td>
+      <td style="font-size:11.5px;">${l.postedBy || 'Admin'}</td>
+      <td class="center no-print" style="white-space:nowrap;">
+        <button class="btn btn-outline btn-sm" onclick='openDigitalReceipt(${JSON.stringify({ref:l.id,date:l.date,type:l.type,name:l.target,note:l.note,amount:l.amount,postedBy:l.postedBy})})' title="ডিজিটাল রিসিট">🧾</button>
+        <button class="btn btn-danger btn-sm edit-only" onclick="deleteLogItem(${l.id})" title="মুছুন">🗑</button>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="9" class="center">কোনো পোস্টিং লগ নেই</td></tr>';
+}
+
+function onDeTypeChange() {
+  const type = document.getElementById('de-type').value;
+  document.getElementById('de-member-wrap').style.display = (type === 'Expenditure') ? 'none' : 'flex';
+  document.getElementById('de-expcat-wrap').style.display = (type === 'Expenditure') ? 'flex' : 'none';
+  if (type === 'Daily Collection') document.getElementById('de-amount').value = 500;
+  else if (type === 'Weekly Draw') document.getElementById('de-amount').value = DB.members.reduce((s,m)=>s+Math.round(Number(m.share||500)),0);
+  else document.getElementById('de-amount').value = '';
+}
+function onDeMemberChange() {
+  if (document.getElementById('de-type').value === 'Daily Collection') {
+    const m = getMemberObj(document.getElementById('de-member').value);
+    if (m) document.getElementById('de-amount').value = Math.round(Number(m.share || 500));
+  }
+}
+function clearDeForm() {
+  document.getElementById('de-member').value = '';
+  document.getElementById('de-note').value = '';
+  onDeTypeChange();
+  document.getElementById('de-status').classList.remove('show');
+}
+function postTransaction() {
+  const type = document.getElementById('de-type').value;
+  const date = document.getElementById('de-date').value;
+  const memberId = document.getElementById('de-member').value;
+  const expCat = document.getElementById('de-expcat').value;
+  const amount = Math.round(Number(document.getElementById('de-amount').value) || 0);
+  const note = document.getElementById('de-note').value.trim();
+  const status = document.getElementById('de-status');
+
+  if (!date || !(amount > 0)) { status.className='status-banner err show'; status.textContent='❌ তারিখ এবং সঠিক টাকার পরিমাণ দিন।'; return; }
+  if (!DB.dates.includes(date)) DB.dates.push(date);
+  const postedBy = (activeEditRole && activeEditRole.name) || 'Master Admin';
+  const nowStr = new Date().toLocaleString('en-GB');
+
+  if (type === 'Daily Collection') {
+    if (!memberId) { status.className='status-banner err show'; status.textContent='❌ সদস্যের নাম নির্বাচন করুন।'; return; }
+    const existing = DB.collections.find(c => c.date === date && c.memberId === memberId);
+    if (existing) { existing.amount = amount; existing.sign = note || 'স্বাক্ষরিত'; existing.postedBy = postedBy; existing.postedAt = nowStr; }
+    else DB.collections.push({ uid: 'col_' + Date.now(), date, memberId, amount, sign: note || 'স্বাক্ষরিত', postedBy, postedAt: nowStr });
+    DB.logs.push({ id: Date.now(), time: nowStr, type, date, target: getMemberName(memberId), note: note || 'দৈনিক কালেকশন', amount, postedBy });
+  } else if (type === 'Weekly Draw') {
+    if (!memberId) { status.className='status-banner err show'; status.textContent='❌ ড্র বিজয়ী সদস্য নির্বাচন করুন।'; return; }
+    DB.draws.push({ id: Date.now(), date, memberId, amount, note: note || 'সাপ্তাহিক ড্র উত্তোলন', postedBy });
+    DB.logs.push({ id: Date.now()+1, time: nowStr, type, date, target: getMemberName(memberId), note: note || 'সাপ্তাহিক ড্র উত্তোলন', amount, postedBy });
+  } else {
+    DB.expenses.push({ id: Date.now(), date, category: expCat, desc: note || expCat, amount, postedBy });
+    DB.logs.push({ id: Date.now()+1, time: nowStr, type, date, target: expCat, note: note || expCat, amount, postedBy });
+  }
+
+  pushAudit('Post Entry', `${type} • ৳${amount} (${date})`);
+  saveDB();
+  renderAll();
+  status.className = 'status-banner ok show';
+  status.textContent = `✅ সফলভাবে পোস্টিং হয়েছে (${type} — ৳${fmt(amount)})`;
+  document.getElementById('de-note').value = '';
+}
+
+function bulkCollectDay() {
+  const date = document.getElementById('de-date').value;
+  if (!date) return alert('তারিখ নির্বাচন করুন।');
+  if (!confirm(`${fmtDateBn(date)} তারিখে সকল ${DB.members.length} জন সদস্যের দৈনিক জমা একসাথে এন্ট্রি দেবেন?`)) return;
+  if (!DB.dates.includes(date)) DB.dates.push(date);
+  const postedBy = (activeEditRole && activeEditRole.name) || 'Master Admin';
+  const nowStr = new Date().toLocaleString('en-GB');
+  let added = 0, totalAmt = 0;
+  DB.members.forEach(m => {
+    const amt = Math.round(Number(m.share) || 500);
+    if (!DB.collections.find(c => c.date === date && c.memberId === m.id)) {
+      DB.collections.push({ uid: 'col_' + date + '_' + m.id, date, memberId: m.id, amount: amt, sign: 'স্বাক্ষরিত', postedBy, postedAt: nowStr });
+      added++; totalAmt += amt;
+    }
+  });
+  if (added > 0) {
+    DB.logs.push({ id: Date.now(), time: nowStr, type: 'Daily Collection', date, target: `একসাথে ${added} জন সদস্য`, note: 'Bulk দৈনিক কালেকশন', amount: totalAmt, postedBy });
+    pushAudit('Bulk Collection', `${date}: ${added} members (৳${totalAmt})`);
+  }
+  saveDB();
+  renderAll();
+  showToast(`✅ ${fmt(added)} জনের দৈনিক জমা এন্ট্রি হয়েছে (৳${fmt(totalAmt)})`);
+}
+function deleteLogItem(id) {
+  if (!confirm('এই লগ রেকর্ডটি মুছে ফেলবেন?')) return;
+  DB.logs = DB.logs.filter(l => l.id !== id);
+  saveDB();
+  renderAll();
+}
+
+/* ==================== DAILY COLLECTION CHART + 7-DAY MATRIX ==================== */
+function setDailyChartMode(mode) {
+  dailyChartMode = mode;
+  document.getElementById('pillDailyView').classList.toggle('active', mode === 'daily');
+  document.getElementById('pillMatrixView').classList.toggle('active', mode === 'matrix');
+  document.getElementById('ds-daily-container').style.display = (mode === 'daily') ? 'block' : 'none';
+  document.getElementById('ds-matrix-container').style.display = (mode === 'matrix') ? 'block' : 'none';
+  renderDailySheet();
+}
+
+function renderDailySheet() {
+  const sel = document.getElementById('ds-date-select');
+  const dates = getAllDatesSorted();
+  const prev = sel.value;
+  sel.innerHTML = dates.slice().reverse().map(d => `<option value="${d}">${fmtDateBn(d)} (${getDayNameBn(d)})</option>`).join('');
+  if (prev && dates.includes(prev)) sel.value = prev;
+  const activeDate = sel.value || dates[dates.length - 1] || '2026-12-05';
+
+  document.getElementById('ds-chart-date-label').textContent = `দৈনিক কালেকশন • তারিখ: ${fmtDateBn(activeDate)} (${getDayNameBn(activeDate)})`;
+
+  let total = 0;
+  document.querySelector('#daily-chart-table tbody').innerHTML = DB.members.map((m, idx) => {
+    const rec = DB.collections.find(c => c.date === activeDate && c.memberId === m.id);
+    const amt = rec ? Math.round(Number(rec.amount)||0) : 0;
+    total += amt;
+    const isPaid = amt > 0;
+    return `<tr>
+      <td class="center"><strong>${fmt(idx + 1)}.</strong></td>
+      <td>${fmtDateBn(activeDate)}</td>
+      <td><span style="display:inline-flex;align-items:center;gap:7px;">${avatarHTML(m,24)} <strong>${m.name}</strong></span></td>
+      <td class="num"><strong>${isPaid ? fmt(amt) + '/-' : fmt(0)}</strong></td>
+      <td class="center">${isPaid ? `<span class="badge badge-paid">✓ ${rec.sign || 'স্বাক্ষরিত'}</span>` : `<span class="badge badge-due">বাকি</span>`}</td>
+      <td class="center no-print" style="white-space:nowrap;">
+        ${isPaid ? `<button class="btn btn-outline btn-sm" onclick='openDigitalReceipt(${JSON.stringify({ref:rec.uid,date:activeDate,type:"দৈনিক কালেকশন",name:m.sl+". "+m.name,note:rec.sign||"স্বাক্ষরিত",amount:amt,postedBy:rec.postedBy||"Admin"})})' title="ডিজিটাল রিসিট">🧾</button>` : ''}
+        ${isPaid
+          ? `<button class="btn btn-warning btn-sm edit-only" onclick="editDayCell('${activeDate}','${m.id}',${amt})">✏️</button>
+             <button class="btn btn-danger btn-sm edit-only" onclick="clearDayCell('${activeDate}','${m.id}')">✕</button>`
+          : `<button class="btn btn-success btn-sm edit-only" onclick="quickPayDayCell('${activeDate}','${m.id}',${m.share||500})">✅ ৳${fmt(m.share||500)}</button>`
+        }
+      </td>
+    </tr>`;
+  }).join('');
+
+  document.querySelector('#daily-chart-table tfoot').innerHTML = `<tr>
+    <td colspan="3" class="num">সর্বমোট দৈনিক কালেকশন (${fmt(DB.members.length)} জন) =</td>
+    <td class="num">৳ ${fmt(total)}/-</td>
+    <td class="center">${fmt(DB.collections.filter(c=>c.date===activeDate && Number(c.amount)>0).length)} / ${fmt(DB.members.length)} পরিশোধিত</td>
+    <td class="no-print"></td>
+  </tr>`;
+
+  // 7-Day Matrix View
+  const last7 = dates.slice(-7);
+  document.getElementById('ds-matrix-title').textContent = `🗓️ সর্বশেষ ${fmt(last7.length)}টি তারিখের দৈনিক কালেকশন ম্যাট্রিক্স`;
+  document.querySelector('#daily-matrix-table thead').innerHTML = `<tr>
+    <th class="center">ক্রমিক</th><th>সদস্যের নাম</th>
+    ${last7.map(d => `<th class="num">${fmtDateBn(d).slice(0,5)}<br><span style="font-size:10px;opacity:0.8;">${getDayNameBn(d).slice(0,3)}</span></th>`).join('')}
+    <th class="num">মোট (${fmt(last7.length)} দিন)</th>
+  </tr>`;
+
+  let colTotals = last7.map(() => 0);
+  let grandM = 0;
+  document.querySelector('#daily-matrix-table tbody').innerHTML = DB.members.map((m, idx) => {
+    let rowSum = 0;
+    const tds = last7.map((d, ci) => {
+      const rec = DB.collections.find(c => c.date === d && c.memberId === m.id);
+      const a = rec ? Math.round(Number(rec.amount)||0) : 0;
+      rowSum += a; colTotals[ci] += a;
+      return `<td class="num" style="color:${a>0?'var(--accent)':'var(--muted)'};font-weight:${a>0?'700':'400'};">${a>0?fmt(a):'—'}</td>`;
+    }).join('');
+    grandM += rowSum;
+    return `<tr><td class="center">${fmt(idx+1)}.</td><td><strong>${m.name}</strong></td>${tds}<td class="num"><strong>৳ ${fmt(rowSum)}</strong></td></tr>`;
+  }).join('');
+
+  document.querySelector('#daily-matrix-table tfoot').innerHTML = `<tr>
+    <td colspan="2">সর্বমোট</td>
+    ${colTotals.map(ct => `<td class="num">৳ ${fmt(ct)}</td>`).join('')}
+    <td class="num">৳ ${fmt(grandM)}</td>
+  </tr>`;
+}
+
+function addNewCollectionDate() {
+  const d = document.getElementById('ds-new-date').value;
+  if (!d) return alert('নতুন তারিখ নির্বাচন করুন।');
+  if (!DB.dates.includes(d)) DB.dates.push(d);
+  saveDB();
+  renderDailySheet();
+  document.getElementById('ds-date-select').value = d;
+  renderDailySheet();
+  showToast('✅ নতুন কালেকশন তারিখ যোগ হয়েছে: ' + fmtDateBn(d));
+}
+function quickPayDayCell(date, memberId, amt) {
+  const postedBy = (activeEditRole && activeEditRole.name) || 'Master Admin';
+  const nowStr = new Date().toLocaleString('en-GB');
+  const val = Math.round(Number(amt)||500);
+  DB.collections.push({ uid: 'col_' + Date.now(), date, memberId, amount: val, sign: 'স্বাক্ষরিত', postedBy, postedAt: nowStr });
+  DB.logs.push({ id: Date.now(), time: nowStr, type: 'Daily Collection', date, target: getMemberName(memberId), note: 'চার্ট থেকে কুইক জমা', amount: val, postedBy });
+  saveDB();
+  renderAll();
+}
+function editDayCell(date, memberId, oldAmt) {
+  const val = prompt('নতুন দৈনিক জমার পরিমাণ (৳) লিখুন:', oldAmt);
+  if (val === null) return;
+  const num = Math.round(Number(val));
+  if (isNaN(num) || num < 0) return alert('সঠিক সংখ্যা দিন।');
+  const rec = DB.collections.find(c => c.date === date && c.memberId === memberId);
+  if (rec) rec.amount = num;
+  saveDB();
+  renderAll();
+}
+function clearDayCell(date, memberId) {
+  if (!confirm('এই তারিখের জমা মুছে ফেলবেন?')) return;
+  DB.collections = DB.collections.filter(c => !(c.date === date && c.memberId === memberId));
+  saveDB();
+  renderAll();
+}
+function markAllPaidForSelectedDate() {
+  const d = document.getElementById('ds-date-select').value;
+  if (!d) return;
+  document.getElementById('de-date').value = d;
+  bulkCollectDay();
+}
+
+/* ==================== WEEKLY DRAW REGISTER ==================== */
+function renderDrawReg() {
+  let totalDraw = 0;
+  document.querySelector('#draw-history-table tbody').innerHTML = DB.draws.map((d, i) => {
+    const amt = Math.round(Number(d.amount)||0);
+    totalDraw += amt;
+    const m = getMemberObj(d.memberId);
+    return `<tr>
+      <td class="center"><strong>${fmt(i + 1)}</strong></td>
+      <td>${fmtDateBn(d.date)}</td>
+      <td>${avatarHTML(m,22)} <strong>${getMemberName(d.memberId)}</strong></td>
+      <td class="num"><strong>৳ ${fmt(amt)}</strong></td>
+      <td>${d.note || '—'}</td>
+      <td class="center no-print" style="white-space:nowrap;">
+        <button class="btn btn-outline btn-sm" onclick='openDigitalReceipt(${JSON.stringify({ref:d.id,date:d.date,type:"সাপ্তাহিক ড্র উত্তোলন",name:getMemberName(d.memberId),note:d.note,amount:amt,postedBy:d.postedBy||"Admin"})})'>🧾</button>
+        <button class="btn btn-danger btn-sm edit-only" onclick="deleteDraw(${d.id})">🗑</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" class="center" style="color:var(--muted);">এখনো কোনো সাপ্তাহিক ড্র এন্ট্রি নেই</td></tr>';
+
+  document.querySelector('#draw-history-table tfoot').innerHTML = `<tr>
+    <td colspan="3">মোট ড্র উত্তোলন (${fmt(DB.draws.length)} টি)</td>
+    <td class="num">৳ ${fmt(totalDraw)}</td>
+    <td colspan="2"></td>
+  </tr>`;
+
+  document.querySelector('#draw-status-table tbody').innerHTML = DB.members.map(m => {
+    const newWins = DB.draws.filter(d => d.memberId === m.id);
+    const prevCnt = Math.round(Number(m.prevDrawCount) || 0);
+    const totalCnt = prevCnt + newWins.length;
+    const lastWin = newWins[newWins.length - 1];
+    return `<tr>
+      <td class="center">${fmt(m.sl)}.</td>
+      <td>${avatarHTML(m,22)} <strong>${m.name}</strong></td>
+      <td class="center">${totalCnt > 0 ? `<span class="badge badge-won">🏆 ${fmt(totalCnt)} বার পেয়েছে</span>` : '<span class="badge badge-pending">⏳ বাকি আছে</span>'}</td>
+      <td>${lastWin ? fmtDateBn(lastWin.date) : (prevCnt > 0 ? 'পূর্বে প্রাপ্ত' : '—')}</td>
+    </tr>`;
+  }).join('');
+}
+function runLuckyDraw() {
+  const wonIds = new Set(DB.draws.map(d => d.memberId));
+  const eligible = DB.members.filter(m => !wonIds.has(m.id));
+  const resEl = document.getElementById('luckyDrawResult');
+  const confirmBtn = document.getElementById('btnConfirmDrawWinner');
+  if (!eligible.length) { resEl.textContent = '🎉 বর্তমান চক্রের সকল সদস্য ড্র পেয়ে গেছেন!'; confirmBtn.style.display = 'none'; return; }
+  confirmBtn.style.display = 'none';
+  let ticks = 0;
+  const iv = setInterval(() => {
+    const pick = eligible[Math.floor(Math.random() * eligible.length)];
+    resEl.textContent = `🎲 ${pick.sl}. ${pick.name}`;
+    ticks++;
+    if (ticks >= 18) {
+      clearInterval(iv);
+      const winner = eligible[Math.floor(Math.random() * eligible.length)];
+      lastLuckyWinnerId = winner.id;
+      resEl.textContent = `🏆 বিজয়ী: ${winner.sl}. ${winner.name} (${winner.id})`;
+      confirmBtn.style.display = '';
+    }
+  }, 80);
+}
+function confirmLuckyWinner() { if (lastLuckyWinnerId) openQuickDrawModal(lastLuckyWinnerId); }
+function openQuickDrawModal(preId = '') {
+  const sel = document.getElementById('qd-member');
+  const wonIds = new Set(DB.draws.map(d => d.memberId));
+  sel.innerHTML = DB.members.map(m => `<option value="${m.id}">${m.sl}. ${m.name} ${wonIds.has(m.id)?'(আগে পেয়েছে)':''}</option>`).join('');
+  if (preId) sel.value = preId;
+  const dates = getAllDatesSorted();
+  document.getElementById('qd-date').value = dates[dates.length - 1] || new Date().toISOString().slice(0,10);
+  document.getElementById('qd-amount').value = DB.members.reduce((s,m)=>s+Math.round(Number(m.share||500)),0);
+  document.getElementById('qd-note').value = '';
+  openModal('quickDrawModal');
+}
+function saveQuickDraw() {
+  const date = document.getElementById('qd-date').value;
+  const memberId = document.getElementById('qd-member').value;
+  const amount = Math.round(Number(document.getElementById('qd-amount').value)||0);
+  const note = document.getElementById('qd-note').value.trim();
+  if (!date || !memberId || !(amount > 0)) return alert('সঠিক তথ্য দিন।');
+  if (!DB.dates.includes(date)) DB.dates.push(date);
+  const postedBy = (activeEditRole && activeEditRole.name) || 'Master Admin';
+  const nowStr = new Date().toLocaleString('en-GB');
+  DB.draws.push({ id: Date.now(), date, memberId, amount, note: note || 'সাপ্তাহিক ড্র উত্তোলন', postedBy });
+  DB.logs.push({ id: Date.now()+1, time: nowStr, type: 'Weekly Draw', date, target: getMemberName(memberId), note: note || 'সাপ্তাহিক ড্র উত্তোলন', amount, postedBy });
+  pushAudit('Weekly Draw', `${getMemberName(memberId)} — ৳${amount}`);
+  saveDB();
+  closeModal('quickDrawModal');
+  renderAll();
+  showToast('🏆 সাপ্তাহিক ড্র উত্তোলন সেভ হয়েছে');
+}
+function deleteDraw(id) {
+  if (!confirm('এই ড্র এন্ট্রিটি মুছে ফেলবেন?')) return;
+  DB.draws = DB.draws.filter(d => d.id !== id);
+  saveDB();
+  renderAll();
+}
+
+/* ==================== EXPENSE REGISTER ==================== */
+function renderExpenseReg() {
+  const cat = document.getElementById('exp-cat-filter').value;
+  const q = (document.getElementById('exp-search').value || '').toLowerCase();
+  const filtered = DB.expenses.filter(e => (!cat || e.category === cat) && (!q || (e.desc||'').toLowerCase().includes(q) || (e.category||'').toLowerCase().includes(q)));
+  let total = 0;
+  document.querySelector('#expense-table tbody').innerHTML = filtered.map((e, i) => {
+    const amt = Math.round(Number(e.amount)||0);
+    total += amt;
+    return `<tr>
+      <td class="center">${fmt(i + 1)}</td>
+      <td>${fmtDateBn(e.date)}</td>
+      <td><strong>${e.category}</strong></td>
+      <td>${e.desc || '—'}</td>
+      <td class="num"><strong>৳ ${fmt(amt)}</strong></td>
+      <td style="font-size:11.5px;">${e.postedBy || 'Admin'}</td>
+      <td class="center no-print" style="white-space:nowrap;">
+        <button class="btn btn-outline btn-sm" onclick='openDigitalReceipt(${JSON.stringify({ref:e.id,date:e.date,type:"ব্যয় ভাউচার",name:e.category,note:e.desc,amount:amt,postedBy:e.postedBy||"Admin"})})'>🧾</button>
+        <button class="btn btn-danger btn-sm edit-only" onclick="deleteExpense(${e.id})">🗑</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" class="center" style="color:var(--muted);">কোনো ব্যয় এন্ট্রি নেই</td></tr>';
+
+  document.querySelector('#expense-table tfoot').innerHTML = `<tr>
+    <td colspan="4">মোট ব্যয় (Total Expenditure)</td>
+    <td class="num">৳ ${fmt(total)}</td>
+    <td colspan="2"></td>
+  </tr>`;
+}
+function openQuickExpModal() {
+  document.getElementById('qe-date').value = new Date().toISOString().slice(0,10);
+  document.getElementById('qe-desc').value = '';
+  document.getElementById('qe-amount').value = '';
+  openModal('quickExpModal');
+}
+function saveQuickExp() {
+  const date = document.getElementById('qe-date').value;
+  const category = document.getElementById('qe-cat').value;
+  const desc = document.getElementById('qe-desc').value.trim();
+  const amount = Math.round(Number(document.getElementById('qe-amount').value)||0);
+  if (!date || !(amount > 0)) return alert('তারিখ ও টাকার পরিমাণ দিন।');
+  if (!DB.dates.includes(date)) DB.dates.push(date);
+  const postedBy = (activeEditRole && activeEditRole.name) || 'Master Admin';
+  const nowStr = new Date().toLocaleString('en-GB');
+  DB.expenses.push({ id: Date.now(), date, category, desc: desc || category, amount, postedBy });
+  DB.logs.push({ id: Date.now()+1, time: nowStr, type: 'Expenditure', date, target: category, note: desc || category, amount, postedBy });
+  pushAudit('Expense', `${category}: ৳${amount}`);
+  saveDB();
+  closeModal('quickExpModal');
+  renderAll();
+  showToast('✅ ব্যয় (Expenditure) সেভ হয়েছে');
+}
+function deleteExpense(id) {
+  if (!confirm('এই ব্যয় এন্ট্রিটি মুছে ফেলবেন?')) return;
+  DB.expenses = DB.expenses.filter(e => e.id !== id);
+  saveDB();
+  renderAll();
+}
+
+/* ==================== MEMBERS DIRECTORY ==================== */
+function renderMembersDir() {
+  const q = (document.getElementById('mem-search').value || '').toLowerCase();
+  const list = DB.members.filter(m => !q || m.name.toLowerCase().includes(q) || m.id.includes(q));
+  let grandTotal = 0;
+  document.querySelector('#members-table tbody').innerHTML = list.map(m => {
+    const cols = DB.collections.filter(c => c.memberId === m.id && Number(c.amount) > 0);
+    const prevDep = Math.round(Number(m.prevDeposit) || 0);
+    const sum = prevDep + cols.reduce((s, c) => s + Math.round(Number(c.amount)||0), 0);
+    grandTotal += sum;
+    const totalWins = (Math.round(Number(m.prevDrawCount)||0)) + DB.draws.filter(d => d.memberId === m.id).length;
+    const realIdx = DB.members.findIndex(x => x.id === m.id);
+    return `<tr>
+      <td class="center"><strong>${fmt(m.sl)}</strong></td>
+      <td class="center">${fmtDigits(m.id)}</td>
+      <td><span style="display:inline-flex;align-items:center;gap:7px;">${avatarHTML(m,26)} <strong>${m.name}</strong></span></td>
+      <td>${m.phone ? `<a href="tel:${m.phone}" style="color:var(--primary);font-weight:700;text-decoration:none;">📞 ${m.phone}</a>` : '—'}</td>
+      <td class="num">৳ ${fmt(m.share)}</td>
+      <td class="center">${fmt(cols.length)} দিন${prevDep>0?' + পূর্বের':''}</td>
+      <td class="num"><strong>৳ ${fmt(sum)}</strong></td>
+      <td class="center">${totalWins>0 ? `<span class="badge badge-won">🏆 ${fmt(totalWins)} বার</span>` : '<span class="badge badge-pending">বাকি</span>'}</td>
+      <td class="center edit-only-cell no-print">
+        <button class="btn btn-warning btn-sm" onclick="openEditMemberModal(${realIdx})">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteMember(${realIdx})">🗑</button>
+      </td>
+    </tr>`;
+  }).join('');
+  document.querySelector('#members-table tfoot').innerHTML = `<tr>
+    <td colspan="6">মোট সদস্য: ${fmt(list.length)} জন</td>
+    <td class="num">৳ ${fmt(grandTotal)}</td>
+    <td colspan="2"></td>
+  </tr>`;
+}
+function openAddMemberModal() {
+  document.getElementById('memberModalTitle').textContent = '➕ নতুন সদস্য যোগ করুন';
+  document.getElementById('editMemberIdx').value = -1;
+  document.getElementById('memNameInput').value = '';
+  document.getElementById('memIdInput').value = String(DB.members.length + 1).padStart(4, '0');
+  document.getElementById('memShareInput').value = 500;
+  document.getElementById('memPhoneInput').value = '';
+  openModal('memberModal');
+}
+function openEditMemberModal(idx) {
+  const m = DB.members[idx];
+  document.getElementById('memberModalTitle').textContent = '✏️ সদস্যের তথ্য এডিট করুন';
+  document.getElementById('editMemberIdx').value = idx;
+  document.getElementById('memNameInput').value = m.name;
+  document.getElementById('memIdInput').value = m.id;
+  document.getElementById('memShareInput').value = m.share || 500;
+  document.getElementById('memPhoneInput').value = m.phone || '';
+  openModal('memberModal');
+}
+function saveMember() {
+  const idx = Number(document.getElementById('editMemberIdx').value);
+  const name = document.getElementById('memNameInput').value.trim();
+  const id = document.getElementById('memIdInput').value.trim() || String(DB.members.length + 1).padStart(4, '0');
+  const share = Math.round(Number(document.getElementById('memShareInput').value) || 500);
+  const phone = document.getElementById('memPhoneInput').value.trim();
+  if (!name) return alert('সদস্যের নাম লিখুন।');
+  if (idx >= 0) { DB.members[idx].name = name; DB.members[idx].id = id; DB.members[idx].share = share; DB.members[idx].phone = phone; }
+  else DB.members.push({ id, sl: DB.members.length + 1, name, share, phone, photo: '' });
+  saveDB();
+  closeModal('memberModal');
+  renderAll();
+  showToast('✅ সদস্যের তথ্য সংরক্ষিত হয়েছে');
+}
+function deleteMember(idx) {
+  if (!confirm(`"${DB.members[idx].name}"-কে তালিকা থেকে মুছে ফেলবেন?`)) return;
+  DB.members.splice(idx, 1);
+  DB.members.forEach((m, i) => m.sl = i + 1);
+  saveDB();
+  renderAll();
+}
+
+/* ==================== MEMBER STATEMENT ==================== */
+function renderMemberStmt() {
+  const sel = document.getElementById('stmt-member-select');
+  const prev = sel.value;
+  sel.innerHTML = DB.members.map(m => `<option value="${m.id}">${m.sl}. ${m.name} (${m.id})</option>`).join('');
+  if (prev && DB.members.some(m => m.id === prev)) sel.value = prev;
+  else if (currentUser && currentUser.memberId) sel.value = currentUser.memberId;
+
+  const mid = sel.value;
+  const m = getMemberObj(mid);
+  if (!m) return;
+
+  const cols = DB.collections.filter(c => c.memberId === mid && Number(c.amount) > 0);
+  const drs = DB.draws.filter(d => d.memberId === mid);
+  const prevDep = Math.round(Number(m.prevDeposit) || 0);
+  const prevDrAmt = Math.round(Number(m.prevDrawAmount) || 0);
+  const prevDrCnt = Math.round(Number(m.prevDrawCount) || 0);
+  const totalDep = prevDep + cols.reduce((s, c) => s + Math.round(Number(c.amount)||0), 0);
+  const totalDraw = prevDrAmt + drs.reduce((s, d) => s + Math.round(Number(d.amount)||0), 0);
+  const totalWinCnt = prevDrCnt + drs.length;
+
+  document.getElementById('stmt-summary-box').innerHTML = `
+    <div style="display:flex;align-items:center;gap:9px;">${avatarHTML(m,34)} <span>${fmt(m.sl)}. ${m.name} (ID: ${fmtDigits(m.id)})</span></div>
+    <div>💰 সর্বমোট জমা: ৳ ${fmt(totalDep)} <span style="font-size:11.5px;color:var(--muted);">(পূর্বের: ৳${fmt(prevDep)} + নতুন: ${fmt(cols.length)} দিন)</span></div>
+    <div>🏆 মোট ড্র উত্তোলন: ৳ ${fmt(totalDraw)} (${fmt(totalWinCnt)} বার)</div>
+  `;
+
+  const openingRows = [];
+  if (prevDep > 0) openingRows.push({ ref: 'OB-DEP-' + m.id, date: 'পূর্বের হিসাব', type: 'পূর্বের জমা (Opening)', note: m.prevNote || 'প্রারম্ভিক জমা', amount: prevDep, isDraw: false, postedBy: 'Opening Balance' });
+  if (prevDrAmt > 0 || prevDrCnt > 0) openingRows.push({ ref: 'OB-DRW-' + m.id, date: 'পূর্বের হিসাব', type: `পূর্বের ড্র (${fmt(prevDrCnt)} বার)`, note: m.prevNote || 'পূর্বে প্রাপ্ত ড্র', amount: prevDrAmt, isDraw: true, postedBy: 'Opening Balance' });
+
+  const rows = [
+    ...openingRows,
+    ...[
+      ...cols.map(c => ({ ref: c.uid, date: c.date, type: 'দৈনিক কালেকশন', note: c.sign || 'স্বাক্ষরিত', amount: Math.round(Number(c.amount)||0), isDraw: false, postedBy: c.postedBy })),
+      ...drs.map(d => ({ ref: d.id, date: d.date, type: 'সাপ্তাহিক ড্র উত্তোলন', note: d.note || 'ড্র বিজয়ী', amount: Math.round(Number(d.amount)||0), isDraw: true, postedBy: d.postedBy }))
+    ].sort((a, b) => a.date.localeCompare(b.date))
+  ];
+
+  document.querySelector('#stmt-table tbody').innerHTML = rows.map((r, i) => `
+    <tr>
+      <td class="center">${fmt(i + 1)}</td>
+      <td>${fmtDateBn(r.date)}</td>
+      <td><span class="badge ${r.isDraw?'badge-won':'badge-paid'}">${r.type}</span></td>
+      <td>${r.note}</td>
+      <td class="num"><strong>৳ ${fmt(r.amount)}</strong></td>
+      <td class="center no-print">
+        <button class="btn btn-outline btn-sm" onclick='openDigitalReceipt(${JSON.stringify({ref:r.ref,date:r.date,type:r.type,name:m.sl+". "+m.name,note:r.note,amount:r.amount,postedBy:r.postedBy||"Admin"})})'>🧾</button>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="6" class="center">কোনো লেনদেন পাওয়া যায়নি</td></tr>';
+
+  document.querySelector('#stmt-table tfoot').innerHTML = `<tr>
+    <td colspan="4">মোট জমা: ৳ ${fmt(totalDep)} &nbsp;|&nbsp; মোট ড্র উত্তোলন: ৳ ${fmt(totalDraw)}</td>
+    <td class="num">৳ ${fmt(totalDep)}</td>
+    <td class="no-print"></td>
+  </tr>`;
+}
+
+/* ==================== OPENING BALANCE & PREVIOUS DRAWS ==================== */
+function hasOpeningAccess() {
+  return !!(isEditMode && activeEditRole && (activeEditRole.isMaster || (activeEditRole.perms || []).includes('openingBalance')));
+}
+
+function renderOpeningBalance() {
+  const canEdit = hasOpeningAccess();
+  const noteEl = document.getElementById('ob-access-note');
+  if (noteEl) noteEl.style.display = canEdit ? 'none' : 'block';
+
+  const prev = getPrevStats();
+  const kpiEl = document.getElementById('ob-kpis');
+  if (kpiEl) {
+    kpiEl.innerHTML = `
+      <div class="kpi-card green">
+        <div class="kpi-label">সর্বমোট পূর্বের জমা (Opening Deposit)</div>
+        <div class="kpi-bottom-row"><div class="kpi-value">৳ ${fmt(prev.prevDep)}</div></div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-label">পূর্বে মোট ড্র সংখ্যা</div>
+        <div class="kpi-bottom-row"><div class="kpi-value">${fmt(prev.prevDrawCnt)} বার</div></div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">পূর্বে মোট ড্র উত্তোলন</div>
+        <div class="kpi-bottom-row"><div class="kpi-value">৳ ${fmt(prev.prevDrawAmt)}</div></div>
+      </div>
+    `;
+  }
+
+  const q = (document.getElementById('ob-search')?.value || '').toLowerCase();
+  const list = DB.members.filter(m => !q || m.name.toLowerCase().includes(q) || m.id.includes(q));
+  const tbody = document.querySelector('#opening-balance-table tbody');
+  if (!tbody) return;
+
+  let sumDep = 0, sumCnt = 0, sumDraw = 0;
+  tbody.innerHTML = list.map(m => {
+    const pDep = Math.round(Number(m.prevDeposit) || 0);
+    const pCnt = Math.round(Number(m.prevDrawCount) || 0);
+    const pDraw = Math.round(Number(m.prevDrawAmount) || 0);
+    const pNote = m.prevNote || '';
+    sumDep += pDep; sumCnt += pCnt; sumDraw += pDraw;
+
+    if (canEdit) {
+      return `<tr>
+        <td class="center"><strong>${fmt(m.sl)}.</strong></td>
+        <td><span style="display:inline-flex;align-items:center;gap:7px;">${avatarHTML(m,24)} <strong>${m.name}</strong> <span style="font-size:11px;color:var(--muted);">(${fmtDigits(m.id)})</span></span></td>
+        <td class="num"><input type="number" min="0" step="1" class="ob-input" data-mid="${m.id}" data-field="prevDeposit" value="${pDep}"></td>
+        <td class="center"><input type="number" min="0" step="1" class="ob-input ob-cnt" data-mid="${m.id}" data-field="prevDrawCount" value="${pCnt}"></td>
+        <td class="num"><input type="number" min="0" step="1" class="ob-input" data-mid="${m.id}" data-field="prevDrawAmount" value="${pDraw}"></td>
+        <td><input type="text" class="ob-input ob-note" data-mid="${m.id}" data-field="prevNote" value="${pNote.replace(/"/g,'&quot;')}" placeholder="পূর্বের ড্র/জমার নোট..."></td>
+      </tr>`;
+    } else {
+      return `<tr>
+        <td class="center"><strong>${fmt(m.sl)}.</strong></td>
+        <td><span style="display:inline-flex;align-items:center;gap:7px;">${avatarHTML(m,24)} <strong>${m.name}</strong> <span style="font-size:11px;color:var(--muted);">(${fmtDigits(m.id)})</span></span></td>
+        <td class="num"><strong>৳ ${fmt(pDep)}</strong></td>
+        <td class="center">${pCnt > 0 ? `<span class="badge badge-won">${fmt(pCnt)} বার</span>` : '—'}</td>
+        <td class="num"><strong>৳ ${fmt(pDraw)}</strong></td>
+        <td>${pNote || '—'}</td>
+      </tr>`;
+    }
+  }).join('');
+
+  document.querySelector('#opening-balance-table tfoot').innerHTML = `<tr>
+    <td colspan="2">সর্বমোট (${fmt(list.length)} জন সদস্য)</td>
+    <td class="num">৳ ${fmt(sumDep)}</td>
+    <td class="center">${fmt(sumCnt)} বার</td>
+    <td class="num">৳ ${fmt(sumDraw)}</td>
+    <td></td>
+  </tr>`;
+}
+
+function saveAllOpeningBalances() {
+  if (!hasOpeningAccess()) {
+    alert('❌ পূর্বের জমা ও ড্র এন্ট্রি করার অ্যাক্সেস আপনার নেই।');
+    return;
+  }
+  const inputs = document.querySelectorAll('#opening-balance-table .ob-input');
+  inputs.forEach(inp => {
+    const mid = inp.getAttribute('data-mid');
+    const field = inp.getAttribute('data-field');
+    const m = getMemberObj(mid);
+    if (!m) return;
+    if (field === 'prevNote') m.prevNote = inp.value.trim();
+    else m[field] = Math.max(0, Math.round(Number(inp.value) || 0));
+  });
+  pushAudit('Opening Balance Update', 'সদস্যদের পূর্বের জমা ও ড্র হিসাব আপডেট করা হয়েছে');
+  saveDB(true);
+  renderAll();
+  showToast('💾 পূর্বের জমা ও ড্র-এর সকল তথ্য সেভ ও আপডেট হয়েছে!');
+}
+
+/* ==================== CUSTOMIZABLE GOOGLE DRIVE SYNC ==================== */
+function getCloudConfig() { try { return JSON.parse(localStorage.getItem(CLOUD_KEY)) || { url1: '', url2: '', secret: '2026' }; } catch (e) { return { url1: '', url2: '', secret: '2026' }; } }
+function openCloudModal() {
+  const cfg = getCloudConfig();
+  document.getElementById('cloudUrl1').value = cfg.url1 || '';
+  document.getElementById('cloudUrl2').value = cfg.url2 || '';
+  document.getElementById('cloudSecretPass').value = cfg.secret || '2026';
+  document.getElementById('cloudStatusMsg').classList.remove('show');
+  openModal('cloudModal');
+}
+function saveCloudConfig() {
+  const url1 = document.getElementById('cloudUrl1').value.trim();
+  const url2 = document.getElementById('cloudUrl2').value.trim();
+  const secret = document.getElementById('cloudSecretPass').value.trim() || '2026';
+  localStorage.setItem(CLOUD_KEY, JSON.stringify({ url1, url2, secret }));
+  updateCloudPillUI();
+  const msg = document.getElementById('cloudStatusMsg');
+  msg.className = 'status-banner ok show';
+  msg.textContent = url1 ? '✅ Google Drive লিংক সেভ হয়েছে! এখন Push বা Sync করুন।' : '⚠️ ড্রাইভ লিংক ফাঁকা রাখা হয়েছে।';
+}
+function updateCloudPillUI(stateText = '', cls = '') {
+  const pill = document.getElementById('syncStatusPill');
+  const cfg = getCloudConfig();
+  if (stateText) { pill.textContent = stateText; pill.className = 'sync-pill ' + cls; return; }
+  if (cfg.url1) { pill.textContent = '✅ Google Drive যুক্ত আছে'; pill.className = 'sync-pill synced'; }
+  else { pill.textContent = '☁️ Google Drive লিংক সেট করুন'; pill.className = 'sync-pill warn'; }
+}
+async function pushToCloud(showMsg = true) {
+  const cfg = getCloudConfig();
+  const urls = [cfg.url1, cfg.url2].filter(Boolean);
+  if (!urls.length) { if (showMsg) alert('প্রথমে Google Drive Web App URL বসিয়ে সেভ করুন।'); return; }
+  updateCloudPillUI('⏳ Drive-এ সেভ হচ্ছে...', 'syncing');
+  let okCount = 0;
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ editPass: cfg.secret || '2026', data: DB }) });
+      const json = await res.json();
+      if (json.status === 'ok') okCount++;
+    } catch (e) {}
+  }
+  const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  if (okCount > 0) {
+    updateCloudPillUI(`✅ Synced (${okCount}/${urls.length} Drive) • ${timeStr}`, 'synced');
+    if (showMsg) showToast(`☁️ Google Drive-এ সেভ সফল (${okCount}/${urls.length})`);
+  } else {
+    updateCloudPillUI('⚠️ Drive Sync ব্যর্থ', 'warn');
+    if (showMsg) alert('❌ Google Drive-এ সেভ করা যায়নি। URL ও পাসওয়ার্ড চেক করুন।');
+  }
+}
+async function syncFromCloud(showMsg = true) {
+  const cfg = getCloudConfig();
+  const urls = [cfg.url1, cfg.url2].filter(Boolean);
+  if (!urls.length) { if (showMsg) openCloudModal(); return; }
+  updateCloudPillUI('⏳ Drive থেকে লোড হচ্ছে...', 'syncing');
+  for (const url of urls) {
+    try {
+      const res = await fetch(url + '?t=' + Date.now());
+      const json = await res.json();
+      if (json.status === 'ok' && json.data && Array.isArray(json.data.members)) {
+        DB = json.data;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+        renderAll();
+        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        updateCloudPillUI(`✅ Synced (Drive) • ${timeStr}`, 'synced');
+        if (showMsg) showToast('✅ Google Drive থেকে সর্বশেষ ডাটা লোড হয়েছে!');
+        return;
+      } else if (json.status === 'empty') {
+        if (showMsg) showToast('ℹ️ ড্রাইভে এখনো কোনো ফাইল নেই — প্রথমে Push করুন।');
+        updateCloudPillUI('☁️ Drive প্রস্তুত (Push করুন)', 'warn');
+        return;
+      }
+    } catch (e) {}
+  }
+  updateCloudPillUI('⚠️ Drive সংযোগ পাওয়া যায়নি', 'warn');
+  if (showMsg) alert('❌ Google Drive থেকে ডাটা লোড করা যায়নি।');
+}
+function copyGasCode() {
+  navigator.clipboard.writeText(document.getElementById('gasCodeBox').textContent).then(() => showToast('📋 Apps Script কোড কপি হয়েছে!'));
+}
+
+/* ==================== BACKUP / EXPORT / PRINT / RESET ==================== */
+function manualSaveAll() { saveDB(true); showToast('💾 সকল তথ্য সফলভাবে সংরক্ষিত হয়েছে!'); }
+function refreshAppData() {
+  const cfg = getCloudConfig();
+  if (cfg.url1) syncFromCloud(true);
+  else { renderAll(); showToast('🔄 ডাটা রিফ্রেশ হয়েছে'); }
+}
+function handlePrint() {
+  document.getElementById('printSheetMeta').textContent = `${SHEET_META[currentSheet]} • প্রিন্ট তারিখ: ${new Date().toLocaleString('en-GB')}`;
+  window.print();
+}
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Ghonta_Somiti_Backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  showToast('💾 JSON ব্যাকআপ ডাউনলোড হয়েছে');
+}
+function importBackup(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed.members) throw new Error('Invalid');
+      DB = parsed;
+      saveDB();
+      renderAll();
+      showToast('📂 ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!');
+    } catch (err) { alert('❌ সঠিক JSON ব্যাকআপ ফাইল নয়।'); }
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+}
+function exportCurrentCSV() {
+  const activeSec = document.querySelector('.sheet.active');
+  const tbl = activeSec ? activeSec.querySelector('table') : null;
+  if (!tbl) return;
+  const rows = Array.from(tbl.querySelectorAll('tr')).map(tr =>
+    Array.from(tr.querySelectorAll('th,td')).filter(td => !td.classList.contains('no-print')).map(td => '"' + td.innerText.replace(/"/g, '""').trim() + '"').join(',')
+  ).join('\n');
+  const blob = new Blob(['\uFEFF' + rows], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Ghonta_Somiti_${currentSheet}_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  showToast('⬇ CSV ফাইল ডাউনলোড হয়েছে');
+}
+function resetOriginalData() {
+  if (!requireMaster()) return;
+  if (!confirm('সতর্কতা: সকল তথ্য মুছে প্রাথমিক চার্ট (০৫.১২.২০২৬) অনুযায়ী রিসেট করবেন?')) return;
+  DB = getDefaultData();
+  saveDB(false);
+  renderAll();
+  showToast('↺ প্রাথমিক ডাটা রিসেট হয়েছে');
+}
+
+/* ==================== INIT ==================== */
+(function init() {
+  const savedTheme = localStorage.getItem(THEME_KEY) || 'jade';
+  applyTheme(savedTheme);
+  initAutoDayNight();
+  document.getElementById('topNumLangBtn').textContent = isBnNum() ? '123' : '১২৩';
+  renderAll();
+})();
+
+/* ==================== PWA SERVICE WORKER & CHROME INSTALL ==================== */
+let deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const b1 = document.getElementById('pwaInstallBtn');
+  const b2 = document.getElementById('topPwaInstallBtn');
+  if (b1) b1.style.display = 'flex';
+  if (b2) b2.style.display = 'inline-flex';
+});
+
+async function triggerPwaInstall() {
+  if (!deferredInstallPrompt) {
+    alert('Chrome মেনু (⋮) থেকে "Install app" অথবা "Add to Home screen" সিলেক্ট করুন।');
+    return;
+  }
+  deferredInstallPrompt.prompt();
+  const choice = await deferredInstallPrompt.userChoice;
+  if (choice && choice.outcome === 'accepted') {
+    showToast('✅ ঘন্টা সমিতি অ্যাপ ইনস্টল হচ্ছে...');
+  }
+  deferredInstallPrompt = null;
+  const b1 = document.getElementById('pwaInstallBtn');
+  const b2 = document.getElementById('topPwaInstallBtn');
+  if (b1) b1.style.display = 'none';
+  if (b2) b2.style.display = 'none';
+}
+
+window.addEventListener('appinstalled', () => {
+  showToast('🎉 ঘন্টা সমিতি সফলভাবে ইনস্টল হয়েছে!');
+});
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
