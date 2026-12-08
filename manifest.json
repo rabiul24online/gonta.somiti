@@ -1,0 +1,26 @@
+{
+  "name": "ঘন্টা সমিতি — দৈনিক কালেকশন ও সাপ্তাহিক ড্র",
+  "short_name": "ঘন্টা সমিতি",
+  "description": "ঘন্টা সমিতি (জামান টাওয়ার, কুলিয়ারচর বাজার, কিশোরগঞ্জ) — দৈনিক কালেকশন, সাপ্তাহিক ড্র ও ব্যয় ব্যবস্থাপনা সফটওয়্যার",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#073b40",
+  "theme_color": "#0d5c63",
+  "lang": "bn",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
